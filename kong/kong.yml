@@ -11,7 +11,7 @@ services:
       - name: stock-route
         paths: ["/api/v1/products"]
         strip_path: false
-        
+
       - name: orders-route
         paths: ["/api/v1/orders"]
         strip_path: false
@@ -53,4 +53,4 @@ consumers:
   - username: ecommerce-web
     jwt_secrets:
       - key: ecommerce-web
-        secret: doi-thanh-chuoi-bi-mat-cua-nhom
+        secret: abc-retail-jwt-secret-2026-x9K4mP2v
