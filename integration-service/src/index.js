@@ -9,7 +9,9 @@
 //    src/messaging/       <- RabbitMQ: publish va consume
 // ============================================================
 
+const crypto = require('crypto');
 const express = require('express');
+const helmet = require('helmet');
 const axios = require('axios');
 const systemApi = require('./system-api');
 const messaging = require('./messaging');
@@ -18,7 +20,7 @@ const consumers = require('./process-api/consumers');
 const experience = require('./experience-api');
 
 const app = express();
-app.disable('x-powered-by');
+app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
 
 // Ghi log moi request kem ma tuong quan do Kong gan vao
@@ -41,16 +43,40 @@ function sendError(res, err, correlationId) {
   });
 }
 
-// Giai ma nhanh payload JWT (Kong da xac thuc chu ky o vong ngoai)
+// Giai ma nhanh payload JWT (Kong da xac thuc chu ky o vong ngoai; neu co JWT_SECRET thi xac thuc them chu ky HS256)
 function decodeJwtPayload(authHeader) {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
   try {
-    const parts = authHeader.slice(7).split('.');
-    if (parts.length !== 3) return null;
-    return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    const parts = authHeader.slice(7).trim().split('.');
+    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+
+    if (process.env.JWT_SECRET) {
+      const expectedSig = crypto
+        .createHmac('sha256', process.env.JWT_SECRET)
+        .update(`${parts[0]}.${parts[1]}`)
+        .digest('base64url');
+      const actualBuf = Buffer.from(parts[2]);
+      const expectedBuf = Buffer.from(expectedSig);
+      if (actualBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(actualBuf, expectedBuf)) {
+        return null;
+      }
+    }
+
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    return payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null;
   } catch {
     return null;
   }
+}
+
+function extractCustomerIdFromJwt(authHeader) {
+  const claims = decodeJwtPayload(authHeader);
+  if (!claims) return { claims: null, customerId: null };
+  const rawCustomerId = claims.customerId ?? claims.sub ?? null;
+  const customerId = typeof rawCustomerId === 'string' && rawCustomerId.trim()
+    ? rawCustomerId.trim()
+    : null;
+  return { claims, customerId };
 }
 
 // ------------------------------------------------------------
@@ -87,31 +113,49 @@ app.get('/api/v1/products/:sku/stock', async (req, res) => {
 // ------------------------------------------------------------
 app.post('/api/v1/orders', async (req, res) => {
   try {
-    const { customerId, items, address, shippingAddress, totalAmount, paymentMethod } = req.body || {};
+    // Lay customerId truc tiep tu payload JWT thay vi tin req.body (chong gia mao / IDOR)
+    const { claims, customerId } = extractCustomerIdFromJwt(req.headers.authorization);
+    if (!claims) {
+      return sendError(res, {
+        code: 'UNAUTHORIZED',
+        message: 'Thieu hoac sai dinh dang Bearer JWT token',
+        status: 401
+      }, req.correlationId);
+    }
+    if (!customerId) {
+      return sendError(res, {
+        code: 'UNAUTHORIZED',
+        message: 'JWT payload khong chua customerId hop le',
+        status: 401
+      }, req.correlationId);
+    }
 
-    if (!customerId || typeof customerId !== 'string' || !Array.isArray(items) || items.length === 0) {
+    const { customerId: bodyCustomerId, items, address, shippingAddress, totalAmount, paymentMethod } = req.body || {};
+
+    // Neu client co gui kem customerId trong body ma khac voi JWT thi chan ngay
+    if (bodyCustomerId !== undefined && bodyCustomerId !== null && String(bodyCustomerId).trim() !== '') {
+      if (typeof bodyCustomerId !== 'string' || bodyCustomerId.trim() !== customerId) {
+        return sendError(res, {
+          code: 'FORBIDDEN',
+          message: 'Khong duoc phep gia mao customerId khac voi dinh danh trong JWT',
+          status: 403
+        }, req.correlationId);
+      }
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
       return sendError(res, {
         code: 'VALIDATION_ERROR',
-        message: 'Can co customerId (chuoi) va it nhat mot item hop le',
+        message: 'Can co it nhat mot item hop le',
         status: 400
       }, req.correlationId);
     }
 
-    // Neu JWT co dinh danh customerId cu the thi khong cho phep dat ho nguoi khac (chong IDOR)
-    const claims = decodeJwtPayload(req.headers.authorization);
-    if (claims?.customerId && claims.customerId !== customerId) {
-      return sendError(res, {
-        code: 'FORBIDDEN',
-        message: 'Khong co quyen tao don hang cho customerId khac',
-        status: 403
-      }, req.correlationId);
-    }
-
-    // Kiem tra chi tiet tung phan tu trong items (chap nhan sku theo Canonical Model hoac productId)
+    // Kiem tra chi tiet tung phan tu trong items (toan he thong dung sku theo Canonical Data Model)
     const normalizedItems = [];
     for (const item of items) {
-      const sku = (item?.sku || item?.productId || '').toString().trim();
-      const quantity = item?.quantity ?? item?.qty;
+      const sku = typeof item?.sku === 'string' ? item.sku.trim() : '';
+      const quantity = item?.quantity;
       if (!sku || typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity <= 0) {
         return sendError(res, {
           code: 'VALIDATION_ERROR',
@@ -127,7 +171,7 @@ app.post('/api/v1/orders', async (req, res) => {
     }
 
     const order = await orders.createOrder({
-      customerId: customerId.trim(),
+      customerId,
       items: normalizedItems,
       address,
       shippingAddress,
@@ -144,10 +188,28 @@ app.post('/api/v1/orders', async (req, res) => {
 });
 
 app.get('/api/v1/orders/:orderId', (req, res) => {
+  const { claims, customerId } = extractCustomerIdFromJwt(req.headers.authorization);
+  if (!claims || !customerId) {
+    return sendError(res, {
+      code: 'UNAUTHORIZED',
+      message: 'Yeu cau Bearer JWT chua customerId hop le',
+      status: 401
+    }, req.correlationId);
+  }
+
   const order = orders.getOrder(req.params.orderId);
   if (!order) {
     return sendError(res, { code: 'ORDER_NOT_FOUND', message: 'Khong tim thay don hang', status: 404 }, req.correlationId);
   }
+
+  if (order.customerId !== customerId) {
+    return sendError(res, {
+      code: 'FORBIDDEN',
+      message: 'Khong co quyen truy cap don hang cua customerId khac',
+      status: 403
+    }, req.correlationId);
+  }
+
   res.json(order);
 });
 
