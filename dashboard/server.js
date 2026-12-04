@@ -26,14 +26,16 @@ if (!SERVICE_SECRET) {
   process.exit(1);
 }
 
-// 1. Gioi han host/cong noi bo (mac dinh 127.0.0.1 thay vi mo toan mang 0.0.0.0)
+const JWT_TOKEN = process.env.DASHBOARD_JWT || SERVICE_SECRET;
+
+// 1. Mac dinh '0.0.0.0' de trinh duyet ngoai Docker vao duoc localhost:3000
 const GATEWAY = process.env.GATEWAY_URL || 'http://kong:8000';
 const INTEGRATION_URL = process.env.INTEGRATION_URL || 'http://integration-service:4000';
 const RABBITMQ_API = process.env.RABBITMQ_API || 'http://rabbitmq:15672/api';
 const RABBITMQ_USER = process.env.RABBITMQ_USER || 'guest';
 const RABBITMQ_PASS = process.env.RABBITMQ_PASS || 'guest';
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.BIND_HOST || '127.0.0.1';
+const HOST = process.env.BIND_HOST || '0.0.0.0';
 
 // 6. Cau hinh Rate Limiting chong spam request
 const limiter = rateLimit({
@@ -126,10 +128,18 @@ app.post('/api/run/:scenario', async (req, res) => {
       return res.json({ ok: true, statusCode: resp.status, result: resp.data });
     }
     if (s === 'order') {
-      const resp = await axios.post(`${GATEWAY}/api/v1/orders`, {
-        customerId: 'CUS-001',
-        items: [{ sku: 'SKU123', quantity: 2 }]
-      });
+      const resp = await axios.post(
+        `${GATEWAY}/api/v1/orders`,
+        {
+          customerId: 'CUS-001',
+          items: [{ sku: 'SKU123', quantity: 2 }]
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${JWT_TOKEN}`
+          }
+        }
+      );
       return res.json({ ok: true, statusCode: resp.status, result: resp.data });
     }
     if (s === 'ratelimit') {
