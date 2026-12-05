@@ -9,19 +9,24 @@
 //    src/messaging/       <- RabbitMQ: publish va consume
 // ============================================================
 
-const crypto = require('crypto');
+require('./observability/logbuffer').install();   // phai dau tien: giu log cho AIOps
+
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
-const helmet = require('helmet');
-const axios = require('axios');
 const systemApi = require('./system-api');
 const messaging = require('./messaging');
 const orders = require('./process-api/orders');
 const consumers = require('./process-api/consumers');
 const experience = require('./experience-api');
+const aiMapper = require('./ai/mapper');
+const testgen = require('./ai/testgen');
+const aiops = require('./ai/aiops');
+const batch = require('./batch/product-sync');
 
 const app = express();
-app.use(helmet());
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json());
+app.use(express.text({ type: ['text/*', 'application/xml'] }));   // POS cu co khi gui XML
 
 // Ghi log moi request kem ma tuong quan do Kong gan vao
 app.use((req, res, next) => {
@@ -36,47 +41,11 @@ function sendError(res, err, correlationId) {
   res.status(status).json({
     error: {
       code: err.code || 'INTERNAL_ERROR',
-      message: status >= 500 && !err.code ? 'Loi he thong noi bo' : (err.message || 'Loi khong xac dinh'),
+      message: err.message || 'Loi khong xac dinh',
       details: err.details || {},
       correlationId
     }
   });
-}
-
-// Giai ma nhanh payload JWT (Kong da xac thuc chu ky o vong ngoai; neu co JWT_SECRET thi xac thuc them chu ky HS256)
-function decodeJwtPayload(authHeader) {
-  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const parts = authHeader.slice(7).trim().split('.');
-    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
-
-    if (process.env.JWT_SECRET) {
-      const expectedSig = crypto
-        .createHmac('sha256', process.env.JWT_SECRET)
-        .update(`${parts[0]}.${parts[1]}`)
-        .digest('base64url');
-      const actualBuf = Buffer.from(parts[2]);
-      const expectedBuf = Buffer.from(expectedSig);
-      if (actualBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(actualBuf, expectedBuf)) {
-        return null;
-      }
-    }
-
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-    return payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null;
-  } catch {
-    return null;
-  }
-}
-
-function extractCustomerIdFromJwt(authHeader) {
-  const claims = decodeJwtPayload(authHeader);
-  if (!claims) return { claims: null, customerId: null };
-  const rawCustomerId = claims.customerId ?? claims.sub ?? null;
-  const customerId = typeof rawCustomerId === 'string' && rawCustomerId.trim()
-    ? rawCustomerId.trim()
-    : null;
-  return { claims, customerId };
 }
 
 // ------------------------------------------------------------
@@ -89,18 +58,11 @@ app.get('/health', (req, res) => {
 // ------------------------------------------------------------
 //  SCENARIO 2 - Tra ton kho (dong bo)
 //  GET /api/v1/products/{sku}/stock
+//  Da chay duoc. Thu: http://localhost:8000/api/v1/products/SKU123/stock
 // ------------------------------------------------------------
 app.get('/api/v1/products/:sku/stock', async (req, res) => {
   try {
-    if (!req.params.sku || req.params.sku.trim() === '') {
-      return sendError(res, {
-        code: 'VALIDATION_ERROR',
-        message: 'Ma SKU khong duoc de trong',
-        status: 400
-      }, req.correlationId);
-    }
-
-    const data = await orders.checkStock(req.params.sku.trim());
+    const data = await orders.checkStock(req.params.sku);
     res.json(data);
   } catch (err) {
     sendError(res, err, req.correlationId);
@@ -108,79 +70,31 @@ app.get('/api/v1/products/:sku/stock', async (req, res) => {
 });
 
 // ------------------------------------------------------------
-//  SCENARIO 1 - Tao don hang (dong bo kiem kho + bat dong bo xu ly)
+//  SCENARIO 1 - Tao don hang (bat dong bo)
 //  POST /api/v1/orders
+//  Logic nam o src/process-api/orders.js: kiem kho -> giu hang -> thu tien -> luu -> phat su kien
 // ------------------------------------------------------------
 app.post('/api/v1/orders', async (req, res) => {
   try {
-    // Lay customerId truc tiep tu payload JWT thay vi tin req.body (chong gia mao / IDOR)
-    const { claims, customerId } = extractCustomerIdFromJwt(req.headers.authorization);
-    if (!claims) {
-      return sendError(res, {
-        code: 'UNAUTHORIZED',
-        message: 'Thieu hoac sai dinh dang Bearer JWT token',
-        status: 401
-      }, req.correlationId);
-    }
-    if (!customerId) {
-      return sendError(res, {
-        code: 'UNAUTHORIZED',
-        message: 'JWT payload khong chua customerId hop le',
-        status: 401
-      }, req.correlationId);
-    }
-
-    const { customerId: bodyCustomerId, items, address, shippingAddress, totalAmount, paymentMethod } = req.body || {};
-
-    // Neu client co gui kem customerId trong body ma khac voi JWT thi chan ngay
-    if (bodyCustomerId !== undefined && bodyCustomerId !== null && String(bodyCustomerId).trim() !== '') {
-      if (typeof bodyCustomerId !== 'string' || bodyCustomerId.trim() !== customerId) {
-        return sendError(res, {
-          code: 'FORBIDDEN',
-          message: 'Khong duoc phep gia mao customerId khac voi dinh danh trong JWT',
-          status: 403
-        }, req.correlationId);
-      }
-    }
-
-    if (!Array.isArray(items) || items.length === 0) {
+    const { customerId, items, address } = req.body;
+    if (!customerId || !Array.isArray(items) || items.length === 0) {
       return sendError(res, {
         code: 'VALIDATION_ERROR',
-        message: 'Can co it nhat mot item hop le',
+        message: 'Can co customerId va it nhat mot item',
         status: 400
       }, req.correlationId);
     }
 
-    // Kiem tra chi tiet tung phan tu trong items (toan he thong dung sku theo Canonical Data Model)
-    const normalizedItems = [];
-    for (const item of items) {
-      const sku = typeof item?.sku === 'string' ? item.sku.trim() : '';
-      const quantity = item?.quantity;
-      if (!sku || typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity <= 0) {
-        return sendError(res, {
-          code: 'VALIDATION_ERROR',
-          message: 'Moi item phai co sku hop le va quantity la so nguyen duong (> 0)',
-          status: 400
-        }, req.correlationId);
-      }
-      normalizedItems.push({
-        sku,
-        quantity,
-        unitPrice: item.unitPrice
-      });
-    }
-
     const order = await orders.createOrder({
       customerId,
-      items: normalizedItems,
+      items,
       address,
-      shippingAddress,
-      totalAmount,
-      paymentMethod,
       idempotencyKey: req.headers['idempotency-key'],
       correlationId: req.correlationId
     });
 
+    // Cung Idempotency-Key -> don cu duoc tra lai; bao cho client biet bang header
+    if (order.idempotentReplay) res.set('Idempotent-Replayed', 'true');
     res.status(201).json(order);
   } catch (err) {
     sendError(res, err, req.correlationId);
@@ -188,303 +102,110 @@ app.post('/api/v1/orders', async (req, res) => {
 });
 
 app.get('/api/v1/orders/:orderId', (req, res) => {
-  const { claims, customerId } = extractCustomerIdFromJwt(req.headers.authorization);
-  if (!claims || !customerId) {
-    return sendError(res, {
-      code: 'UNAUTHORIZED',
-      message: 'Yeu cau Bearer JWT chua customerId hop le',
-      status: 401
-    }, req.correlationId);
-  }
-
   const order = orders.getOrder(req.params.orderId);
   if (!order) {
     return sendError(res, { code: 'ORDER_NOT_FOUND', message: 'Khong tim thay don hang', status: 404 }, req.correlationId);
   }
-
-  if (order.customerId !== customerId) {
-    return sendError(res, {
-      code: 'FORBIDDEN',
-      message: 'Khong co quyen truy cap don hang cua customerId khac',
-      status: 403
-    }, req.correlationId);
-  }
-
   res.json(order);
 });
 
-// ============================================================
-//  SCENARIO 5 - AI anh xa du lieu POS cu sang Canonical Data Model
+// ------------------------------------------------------------
+//  SCENARIO 5 - AI anh xa du lieu POS cu
 //  POST /api/v1/ai/mapping
-// ============================================================
-
-const AI_SYSTEM_PROMPT = `Ban la bo chuyen doi du lieu tich hop he thong cua ABC Retail.
-Nhiem vu: Chuyen du lieu giao dich POS cu (JSON hoac XML) sang JSON theo Canonical Data Model (camelCase):
-{
-  "sku": "string (bat buoc, vi du SKU123)",
-  "productName": "string hoac null neu khong co",
-  "quantity": "number nguyen duong (bat buoc)",
-  "unitPrice": "number >= 0 (bo dau cham phan cach hang nghin VND nhu '1.250.000' -> 1250000) hoac null neu khong co",
-  "createdAt": "chuoi ISO-8601 (doi DD/MM/YYYY sang YYYY-MM-DDT00:00:00.000Z) hoac null neu khong co"
-}
-CHI tra ve duy nhat 1 JSON object hop le, khong giai thich them.`;
-
-function parseVndNumber(val) {
-  if (val === null || val === undefined || val === '') return null;
-  if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
-  if (typeof val === 'string') {
-    const trimmed = val.trim();
-    if (!trimmed) return null;
-    // Chuoi gia tien kieu Viet Nam "1.250.000" hoac "1,250,000"
-    if (/^\d{1,3}([.,]\d{3})+$/.test(trimmed)) {
-      return Number(trimmed.replace(/[.,]/g, ''));
-    }
-    return Number(trimmed);
-  }
-  return NaN;
-}
-
-function normalizeIsoDate(val) {
-  if (val === null || val === undefined || val === '') return null;
-  const str = String(val).trim();
-  if (!str) return null;
-
-  // Dinh dang DD/MM/YYYY tu POS cu (vi du "15/09/2026")
-  const dmyMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (dmyMatch) {
-    const [, dd, mm, yyyy] = dmyMatch;
-    const iso = `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}T00:00:00.000Z`;
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? NaN : d.toISOString();
-  }
-
-  const parsed = new Date(str);
-  if (Number.isNaN(parsed.getTime())) return NaN;
-  return parsed.toISOString();
-}
-
-// Bo chuyen doi du phong (khi moi truong test chua bat Ollama hoac OpenAI)
-function heuristicMapPosData(rawInput) {
-  let obj = rawInput;
-
-  if (typeof rawInput === 'string') {
-    const text = rawInput.trim();
-    if (text.startsWith('<')) {
-      const extractTag = (tagNames) => {
-        for (const t of tagNames) {
-          const m = text.match(new RegExp(`<${t}>([^<]*)</${t}>`, 'i'));
-          if (m) return m[1].trim();
-        }
-        return null;
-      };
-      obj = {
-        sku: extractTag(['MaSP', 'MA_SP', 'sku', 'item_code']),
-        productName: extractTag(['TenSP', 'TEN_SP', 'productName', 'name']),
-        quantity: extractTag(['SoLuong', 'SOLUONG', 'So_Luong', 'qty', 'quantity']),
-        unitPrice: extractTag(['GiaBan', 'GIABAN', 'price_vnd', 'unitPrice']),
-        createdAt: extractTag(['NgayBan', 'NGAY_BAN', 'sold_at', 'createdAt'])
-      };
-    } else {
-      obj = JSON.parse(text);
-    }
-  }
-
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    throw new Error('Du lieu dau vao khong phai doi tuong giao dich POS hop le');
-  }
-
-  return {
-    sku: obj.sku ?? obj.MA_SP ?? obj.MaSP ?? obj.item_code ?? obj.ma_hang ?? null,
-    productName: obj.productName ?? obj.TEN_SP ?? obj.TenSP ?? obj.ten_hang ?? obj.name ?? null,
-    quantity: obj.quantity ?? obj.SOLUONG ?? obj.So_Luong ?? obj.SoLuong ?? obj.qty ?? null,
-    unitPrice: obj.unitPrice ?? obj.GIABAN ?? obj.GiaBan ?? obj.price_vnd ?? obj.price ?? null,
-    createdAt: obj.createdAt ?? obj.NGAY_BAN ?? obj.NgayBan ?? obj.sold_at ?? obj.cap_nhat_luc ?? null
-  };
-}
-
-function extractJsonObject(text) {
-  const cleaned = String(text).trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
-  const firstBrace = cleaned.indexOf('{');
-  const lastBrace = cleaned.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-  }
-  return JSON.parse(cleaned);
-}
-
-async function callAiMapper(rawInput) {
-  const serialized = typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput);
-  const aiTimeout = Number(process.env.AI_TIMEOUT_MS || 12000);
-
-  // 1. Uu tien OpenAI neu co OPENAI_API_KEY
-  if (process.env.OPENAI_API_KEY) {
-    const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
-    const { data } = await axios.post(
-      'https://api.openai.com/v1/chat/completions',
-      {
-        model,
-        temperature: 0,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: AI_SYSTEM_PROMPT },
-          { role: 'user', content: serialized }
-        ]
-      },
-      {
-        timeout: aiTimeout,
-        headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }
-      }
-    );
-    const content = data?.choices?.[0]?.message?.content;
-    return { mapped: extractJsonObject(content), provider: `openai:${model}` };
-  }
-
-  // 2. Goi Ollama (mac dinh http://host.docker.internal:11434)
-  const ollamaUrl = process.env.OLLAMA_URL || 'http://host.docker.internal:11434';
-  const ollamaModel = process.env.OLLAMA_MODEL || 'llama3.2';
-  try {
-    const { data } = await axios.post(
-      `${ollamaUrl}/api/generate`,
-      {
-        model: ollamaModel,
-        system: AI_SYSTEM_PROMPT,
-        prompt: serialized,
-        format: 'json',
-        stream: false,
-        options: { temperature: 0 }
-      },
-      { timeout: aiTimeout }
-    );
-    return { mapped: extractJsonObject(data.response), provider: `ollama:${ollamaModel}` };
-  } catch (ollamaErr) {
-    if (process.env.AI_STRICT === 'true') {
-      const err = new Error(`Khong goi duoc AI service (${ollamaErr.message})`);
-      err.code = 'AI_UNAVAILABLE';
-      err.status = 503;
-      throw err;
-    }
-    // Fallback an toan khi may cham/demo chua bat Ollama hoac chua co OpenAI key
-    return {
-      mapped: heuristicMapPosData(rawInput),
-      provider: 'rule-based-fallback',
-      fallbackReason: ollamaErr.message
-    };
-  }
-}
-
-/**
- * Kiem tra nghiem ngat ket qua AI tra ve truoc khi su dung:
- * AI co the tra thieu truong bat buoc hoac sai kieu du lieu.
- */
-function validateCanonicalPosRecord(candidate) {
-  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
-    return { valid: false, errors: ['Ket qua AI tra ve khong phai la JSON object'] };
-  }
-
-  const errors = [];
-  const warnings = [];
-
-  const sku = typeof candidate.sku === 'string' ? candidate.sku.trim() : '';
-  if (!sku) {
-    errors.push('Thieu hoac sai kieu truong bat buoc: sku (phai la chuoi khong rong)');
-  }
-
-  const parsedQty = parseVndNumber(candidate.quantity);
-  if (parsedQty === null || Number.isNaN(parsedQty) || !Number.isInteger(parsedQty) || parsedQty <= 0) {
-    errors.push('Thieu hoac sai kieu truong bat buoc: quantity (phai la so nguyen duong > 0)');
-  }
-
-  let productName = null;
-  if (candidate.productName !== null && candidate.productName !== undefined && String(candidate.productName).trim() !== '') {
-    productName = String(candidate.productName).trim();
-  } else {
-    warnings.push('Du lieu goc khong co ten san pham (productName = null)');
-  }
-
-  let unitPrice = null;
-  const rawPrice = parseVndNumber(candidate.unitPrice);
-  if (rawPrice === null) {
-    warnings.push('Du lieu goc khong co don gia (unitPrice = null)');
-  } else if (Number.isNaN(rawPrice) || rawPrice < 0) {
-    errors.push('Truong unitPrice khong hop le (phai la so >= 0)');
-  } else {
-    unitPrice = rawPrice;
-  }
-
-  let createdAt = null;
-  const isoDate = normalizeIsoDate(candidate.createdAt);
-  if (isoDate === null) {
-    warnings.push('Du lieu goc khong co ngay giao dich (createdAt = null)');
-  } else if (Number.isNaN(isoDate)) {
-    errors.push('Truong createdAt khong phai dinh dang ngay hop le');
-  } else {
-    createdAt = isoDate;
-  }
-
-  if (errors.length > 0) {
-    return { valid: false, errors };
-  }
-
-  return {
-    valid: true,
-    warnings,
-    canonical: {
-      sku,
-      productName,
-      quantity: parsedQty,
-      unitPrice,
-      createdAt
-    }
-  };
-}
-
+//  Nhan JSON, hoac XML (Content-Type: text/xml), hoac { "raw": "<xml...>" }.
+//  Logic nam o src/ai/mapper.js: goi AI -> kiem tra -> chi tra ve khi hop le.
+// ------------------------------------------------------------
 app.post('/api/v1/ai/mapping', async (req, res) => {
   try {
-    const body = req.body;
-    const hasBodyKeys = body && typeof body === 'object' && Object.keys(body).length > 0;
-    const rawData = body?.rawData ?? body?.data ?? body?.payload ?? body?.input ?? (hasBodyKeys ? body : null);
-
-    if (rawData === null || rawData === undefined || (typeof rawData === 'string' && rawData.trim() === '')) {
-      return sendError(res, {
-        code: 'VALIDATION_ERROR',
-        message: 'Thieu du lieu tho (rawData) tu POS cu de chuyen doi',
-        status: 400
-      }, req.correlationId);
-    }
-
-    const aiResult = await callAiMapper(rawData);
-    const check = validateCanonicalPosRecord(aiResult.mapped);
-
-    if (!check.valid) {
-      return sendError(res, {
-        code: 'AI_OUTPUT_INVALID',
-        message: 'Ket qua chuyen doi khong vuot qua buoc kiem tra Canonical Data Model',
-        status: 422,
-        details: { errors: check.errors, rawMapped: aiResult.mapped }
-      }, req.correlationId);
-    }
-
-    res.json({
-      canonicalData: check.canonical,
-      validation: {
-        valid: true,
-        warnings: check.warnings
-      },
-      meta: {
-        provider: aiResult.provider,
-        ...(aiResult.fallbackReason ? { note: 'LLM chua san sang, da dung bo quy tac du phong' } : {})
-      }
-    });
+    const legacy = (req.body && typeof req.body.raw === 'string') ? req.body.raw : req.body;
+    const { output, meta } = await aiMapper.mapLegacyRecord(legacy);
+    res.json({ input: legacy, output, meta });
   } catch (err) {
-    if (err instanceof SyntaxError) {
-      return sendError(res, {
-        code: 'INVALID_INPUT_FORMAT',
-        message: 'Du lieu dau vao khong phai JSON hoac XML hop le',
-        status: 400
-      }, req.correlationId);
-    }
     sendError(res, err, req.correlationId);
   }
+});
+
+// ------------------------------------------------------------
+//  QUAN TRI DLQ (diem cong) - xem va xu ly lai tin nhan that bai
+//  GET  /api/v1/admin/dlq          xem noi dung (khong lay tin ra)
+//  POST /api/v1/admin/dlq/replay   dua tin nhan ve lai hang doi chinh, x-attempt = 0
+// ------------------------------------------------------------
+app.get('/api/v1/admin/dlq', async (req, res) => {
+  try {
+    const items = await messaging.peekDlq();
+    res.json({ depth: items.length, items });
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+app.post('/api/v1/admin/dlq/replay', async (req, res) => {
+  try {
+    res.json(await messaging.replayDlq());
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+// ------------------------------------------------------------
+//  AI SINH TEST CASE va AIOPS (De bai, muc 4.2)
+//  POST /api/v1/ai/generate-tests   doc openapi.yaml -> Postman Collection + PyTest (da kiem tra)
+//  POST /api/v1/ai/analyze-logs     phan tich 20 dong log gan nhat
+// ------------------------------------------------------------
+app.post('/api/v1/ai/generate-tests', async (req, res) => {
+  try {
+    res.json(await testgen.generateTests());
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+app.post('/api/v1/ai/analyze-logs', async (req, res) => {
+  try {
+    res.json(await aiops.analyze({ lines: req.body?.lines }));
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+// ------------------------------------------------------------
+//  JOB THEO LO: dong bo danh muc san pham sang 15 website (De bai, muc 2.3)
+//  POST /api/v1/admin/batch/product-sync   body tuy chon: { "failBatches": [7] } de gia lap lo 7 loi
+//  GET  /api/v1/admin/batch/status
+// ------------------------------------------------------------
+app.post('/api/v1/admin/batch/product-sync', async (req, res) => {
+  try {
+    res.json(await batch.runProductSync({ failBatches: req.body?.failBatches }));
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+app.get('/api/v1/admin/batch/status', (req, res) => res.json(batch.status()));
+batch.registerRoutes(app);   // 15 website gia lap (/internal/..., khong co route o Kong)
+
+// ------------------------------------------------------------
+//  CONG TAC TIEM LOI: demo kich ban 3 tu Dashboard ma khong can dung Docker
+//  GET /api/v1/admin/faults    POST /api/v1/admin/faults  { "tmsDown": true }
+// ------------------------------------------------------------
+app.get('/api/v1/admin/faults', (req, res) => res.json(systemApi.getFaults()));
+
+app.post('/api/v1/admin/faults', (req, res) => {
+  try {
+    if (typeof req.body?.tmsDown !== 'boolean') {
+      return sendError(res, { code: 'VALIDATION_ERROR', message: 'Can tmsDown la true hoac false', status: 400 }, req.correlationId);
+    }
+    res.json(systemApi.setFault('tmsDown', req.body.tmsDown));
+  } catch (err) {
+    sendError(res, err, req.correlationId);
+  }
+});
+
+// ------------------------------------------------------------
+//  OPENAPI 3.0 - dac ta API cua he thong
+// ------------------------------------------------------------
+app.get('/api/v1/docs/openapi.yaml', (req, res) => {
+  res.type('text/yaml').send(fs.readFileSync(path.join(__dirname, 'openapi.yaml'), 'utf8'));
 });
 
 // ------------------------------------------------------------
@@ -498,18 +219,16 @@ app.get('/api/v1/dashboard/summary', async (req, res) => {
   }
 });
 
-app.get('/api/v1/dashboard/dlq', async (req, res) => {
-  try {
-    const limit = Number(req.query.limit || 20);
-    const messages = await messaging.getDlqMessages(limit, 'orders.dlq');
-    res.json({ queue: 'orders.dlq', count: messages.length, messages });
-  } catch (err) {
-    sendError(res, err, req.correlationId);
-  }
-});
-
 app.use((req, res) => {
   sendError(res, { code: 'NOT_FOUND', message: `Khong co endpoint ${req.method} ${req.path}`, status: 404 }, req.correlationId);
+});
+
+// Body JSON hong -> tra dung cau truc loi chung thay vi trang HTML mac dinh cua Express
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return sendError(res, { code: 'BAD_JSON', message: 'Body khong phai JSON hop le', status: 400 }, req.headers['x-correlation-id'] || '-');
+  }
+  sendError(res, err, req.headers['x-correlation-id'] || '-');
 });
 
 // ------------------------------------------------------------
@@ -521,19 +240,23 @@ async function start() {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[integration-service] dang chay o cong ${PORT}`);
   });
+  batch.startScheduler();   // 00:00 hang ngay (gio Viet Nam)
 
   // Ket noi RabbitMQ sau, de service van len duoc khi broker chua san sang
+  await connectMessaging();
+}
+
+/** Ket noi RabbitMQ + gan consumer. That bai thi thu lai sau 10 giay, khong bo cuoc vinh vien. */
+async function connectMessaging() {
   try {
     await messaging.connect();
     await consumers.registerAll(messaging);
+    messaging.markReady();   // tu day moi nhan don: hang doi da duoc khai bao, khong con tin nao roi vao khoang trong
   } catch (err) {
     console.error('[integration-service] khong ket noi duoc RabbitMQ:', err.message);
-    console.error('[integration-service] API dong bo van hoat dong binh thuong');
+    console.error('[integration-service] API dong bo van hoat dong binh thuong; thu ket noi lai sau 10 giay');
+    setTimeout(connectMessaging, 10000);
   }
 }
 
-if (require.main === module) {
-  start();
-}
-
-module.exports = app;
+start();

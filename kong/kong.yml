@@ -1,6 +1,14 @@
 # Kong chay che do khai bao (DB-less).
 # Sua file nay roi chay: docker compose restart kong
 # Kiem tra route da nap chua: http://localhost:8001/routes
+#
+# Thiet ke: 3 "service" tro cung ve integration-service nhung chinh sach khac nhau:
+#   integration-service : tra ton kho                         -> 20 request/phut + JWT
+#   integration-orders  : dat hang                            -> 60 request/phut (bo dem rieng) + JWT
+#   integration-ai      : AI anh xa, goi mo hinh cham         -> nhu tren, nhung cho toi 120s
+#   integration-admin   : giam sat + quan tri DLQ (noi bo)    -> JWT, KHONG gioi han tan suat
+#                         (Dashboard tu goi moi 5 giay; neu tinh chung bo dem thi
+#                          kich ban 429 se khong con dung 20 request nua)
 
 _format_version: "3.0"
 
@@ -11,46 +19,105 @@ services:
       - name: stock-route
         paths: ["/api/v1/products"]
         strip_path: false
+    plugins:
+      # --- Scenario 2: gioi han tan suat, vuot nguong tra 429 ---
+      - name: rate-limiting
+        config:
+          minute: 20          # 20 request/phut/IP - gia tri thap de demo thay ro
+          policy: local
+          limit_by: ip
+          error_message: "Vuot qua gioi han tan suat. Thu lai sau."
 
+      # --- Gan ma tuong quan de lan theo 1 request qua nhieu service ---
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-Id
+          generator: uuid
+          echo_downstream: true
+
+      # --- Scenario 2: xac thuc JWT (HS256). Thieu/sai token -> 401 ---
+      - name: jwt
+        config:
+          claims_to_verify: ["exp"]
+
+  - name: integration-orders
+    url: http://integration-service:4000
+    routes:
       - name: orders-route
         paths: ["/api/v1/orders"]
         strip_path: false
-        # Mục 3: Bật plugin JWT để yêu cầu xác thực trước khi gọi API đơn hàng
-        plugins:
-          - name: jwt
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60          # bo dem RIENG cho don hang, khong dung chung voi tra ton kho
+          policy: local
+          limit_by: ip
+          error_message: "Vuot qua gioi han tan suat. Thu lai sau."
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-Id
+          generator: uuid
+          echo_downstream: true
+      - name: jwt
+        config:
+          claims_to_verify: ["exp"]
 
+  - name: integration-ai
+    url: http://integration-service:4000
+    read_timeout: 120000      # mo hinh chay tren CPU co the mat vai chuc giay
+    routes:
       - name: ai-route
         paths: ["/api/v1/ai"]
         strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 20
+          policy: local
+          limit_by: ip
+          error_message: "Vuot qua gioi han tan suat. Thu lai sau."
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-Id
+          generator: uuid
+          echo_downstream: true
+      - name: jwt
+        config:
+          claims_to_verify: ["exp"]
 
-      # Mục 4: Chặn truy cập trái phép vào endpoint Debug
-      - name: debug-route
-        paths: ["/api/v1/debug"]
+  - name: integration-admin
+    url: http://integration-service:4000
+    routes:
+      - name: dashboard-route
+        paths: ["/api/v1/dashboard"]
         strip_path: false
-        plugins:
-          - name: request-termination
-            config:
-              status_code: 403
-              message: "Truy cap bi tu choi: Endpoint debug bi cam."
+      - name: admin-route
+        paths: ["/api/v1/admin"]
+        strip_path: false
+      - name: docs-route
+        paths: ["/api/v1/docs"]
+        strip_path: false
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-Id
+          generator: uuid
+          echo_downstream: true
+      - name: jwt
+        config:
+          claims_to_verify: ["exp"]
 
-plugins:
-  # --- Scenario 2: gioi han tan suat, vuot nguong tra 429 ---
-  - name: rate-limiting
-    config:
-      minute: 20          # 20 request/phut/IP - gia tri thap de demo thay ro
-      policy: local
-      limit_by: ip
-      error_message: "Vuot qua gioi han tan suat. Thu lai sau."
-
-  # --- Gan ma tuong quan de lan theo 1 request qua nhieu service ---
-  - name: correlation-id
-    config:
-      header_name: X-Correlation-Id
-      generator: uuid
-      echo_downstream: true
-
+# ============================================================
+#  JWT - "ecommerce-web" la ung dung duoc phep goi API.
+#  Token phai co  "iss": "ecommerce-web"  va  "exp".
+#  CHI DE DEMO: secret ben duoi trung voi JWT_SECRET trong docker-compose.yml
+#  (Dashboard dung no de tu ky token). Doi o ca hai cho cung luc.
+#  Ngoai doi thuc: khong commit secret that - dung bien moi truong / vault.
+#  Tao token de thu bang tay: https://jwt.io  (HS256)
+# ============================================================
 consumers:
   - username: ecommerce-web
     jwt_secrets:
       - key: ecommerce-web
-        secret: abc-retail-jwt-secret-2026-x9K4mP2v
+        algorithm: HS256
+        secret: abc-retail-demo-secret-doi-truoc-khi-dung-that

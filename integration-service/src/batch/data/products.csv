@@ -1,0 +1,1001 @@
+sku,name,price,stock,category
+SKU0001,Tat mau 1,1823000,143,Tat
+SKU0002,Tat mau 2,975000,130,Tat
+SKU0003,Vay mau 3,438000,47,Vay
+SKU0004,Ao khoac mau 4,1024000,161,Ao khoac
+SKU0005,Vay mau 5,1674000,47,Vay
+SKU0006,Quan jeans mau 6,964000,77,Quan jeans
+SKU0007,Giay the thao mau 7,235000,137,Giay the thao
+SKU0008,Ao thun mau 8,1269000,101,Ao thun
+SKU0009,Tat mau 9,1389000,189,Tat
+SKU0010,Vay mau 10,1381000,40,Vay
+SKU0011,Vay mau 11,80000,135,Vay
+SKU0012,Quan jeans mau 12,171000,9,Quan jeans
+SKU0013,Tui xach mau 13,1851000,61,Tui xach
+SKU0014,Vay mau 14,111000,199,Vay
+SKU0015,Tat mau 15,718000,112,Tat
+SKU0016,Vay mau 16,1775000,50,Vay
+SKU0017,Ao khoac mau 17,528000,163,Ao khoac
+SKU0018,Non mau 18,1073000,1,Non
+SKU0019,Quan jeans mau 19,986000,167,Quan jeans
+SKU0020,Non mau 20,883000,141,Non
+SKU0021,Quan jeans mau 21,1499000,65,Quan jeans
+SKU0022,Dong ho mau 22,1602000,58,Dong ho
+SKU0023,Ao khoac mau 23,641000,7,Ao khoac
+SKU0024,Quan jeans mau 24,1203000,196,Quan jeans
+SKU0025,Quan jeans mau 25,870000,27,Quan jeans
+SKU0026,Non mau 26,841000,17,Non
+SKU0027,Ao thun mau 27,1785000,175,Ao thun
+SKU0028,Ao thun mau 28,487000,53,Ao thun
+SKU0029,Ao thun mau 29,1012000,96,Ao thun
+SKU0030,That lung mau 30,909000,18,That lung
+SKU0031,Vay mau 31,1339000,50,Vay
+SKU0032,Non mau 32,739000,22,Non
+SKU0033,Non mau 33,731000,3,Non
+SKU0034,That lung mau 34,1602000,30,That lung
+SKU0035,Giay the thao mau 35,554000,180,Giay the thao
+SKU0036,Quan jeans mau 36,72000,15,Quan jeans
+SKU0037,Tat mau 37,1682000,124,Tat
+SKU0038,Giay the thao mau 38,1446000,143,Giay the thao
+SKU0039,Tui xach mau 39,966000,130,Tui xach
+SKU0040,Tui xach mau 40,1548000,196,Tui xach
+SKU0041,Giay the thao mau 41,908000,164,Giay the thao
+SKU0042,That lung mau 42,288000,101,That lung
+SKU0043,That lung mau 43,485000,0,That lung
+SKU0044,Non mau 44,1820000,151,Non
+SKU0045,Non mau 45,1862000,5,Non
+SKU0046,Tui xach mau 46,433000,100,Tui xach
+SKU0047,Vay mau 47,1364000,147,Vay
+SKU0048,Quan jeans mau 48,136000,37,Quan jeans
+SKU0049,Tui xach mau 49,954000,66,Tui xach
+SKU0050,Ao thun mau 50,1632000,156,Ao thun
+SKU0051,Dong ho mau 51,1750000,75,Dong ho
+SKU0052,That lung mau 52,200000,19,That lung
+SKU0053,Quan jeans mau 53,477000,149,Quan jeans
+SKU0054,Tui xach mau 54,81000,153,Tui xach
+SKU0055,Dong ho mau 55,811000,159,Dong ho
+SKU0056,Tat mau 56,310000,150,Tat
+SKU0057,Tat mau 57,1754000,147,Tat
+SKU0058,Giay the thao mau 58,1824000,98,Giay the thao
+SKU0059,Giay the thao mau 59,1334000,39,Giay the thao
+SKU0060,Non mau 60,1910000,58,Non
+SKU0061,Vay mau 61,560000,185,Vay
+SKU0062,Tui xach mau 62,374000,189,Tui xach
+SKU0063,Ao khoac mau 63,452000,175,Ao khoac
+SKU0064,That lung mau 64,1856000,123,That lung
+SKU0065,Vay mau 65,210000,107,Vay
+SKU0066,Ao thun mau 66,262000,27,Ao thun
+SKU0067,Ao thun mau 67,1099000,65,Ao thun
+SKU0068,Tui xach mau 68,1565000,180,Tui xach
+SKU0069,That lung mau 69,576000,107,That lung
+SKU0070,Vay mau 70,1055000,75,Vay
+SKU0071,Ao khoac mau 71,409000,184,Ao khoac
+SKU0072,Quan jeans mau 72,308000,58,Quan jeans
+SKU0073,Tat mau 73,1195000,167,Tat
+SKU0074,Vay mau 74,1308000,18,Vay
+SKU0075,Non mau 75,484000,52,Non
+SKU0076,Ao thun mau 76,191000,68,Ao thun
+SKU0077,That lung mau 77,962000,63,That lung
+SKU0078,Ao thun mau 78,145000,45,Ao thun
+SKU0079,Non mau 79,805000,135,Non
+SKU0080,Vay mau 80,319000,23,Vay
+SKU0081,Dong ho mau 81,333000,115,Dong ho
+SKU0082,Dong ho mau 82,1395000,187,Dong ho
+SKU0083,Ao khoac mau 83,1246000,35,Ao khoac
+SKU0084,Vay mau 84,121000,4,Vay
+SKU0085,Tat mau 85,1914000,91,Tat
+SKU0086,Non mau 86,118000,5,Non
+SKU0087,Vay mau 87,1352000,19,Vay
+SKU0088,Tat mau 88,187000,187,Tat
+SKU0089,Non mau 89,703000,34,Non
+SKU0090,Quan jeans mau 90,204000,115,Quan jeans
+SKU0091,Ao khoac mau 91,803000,188,Ao khoac
+SKU0092,Ao thun mau 92,1893000,188,Ao thun
+SKU0093,Giay the thao mau 93,1674000,87,Giay the thao
+SKU0094,Dong ho mau 94,223000,175,Dong ho
+SKU0095,Tat mau 95,1894000,19,Tat
+SKU0096,That lung mau 96,1983000,7,That lung
+SKU0097,Tat mau 97,1223000,3,Tat
+SKU0098,Vay mau 98,1406000,97,Vay
+SKU0099,That lung mau 99,1243000,3,That lung
+SKU0100,Vay mau 100,197000,20,Vay
+SKU0101,Quan jeans mau 101,1359000,29,Quan jeans
+SKU0102,Non mau 102,1851000,106,Non
+SKU0103,Dong ho mau 103,845000,188,Dong ho
+SKU0104,Vay mau 104,987000,112,Vay
+SKU0105,Tat mau 105,1766000,138,Tat
+SKU0106,Quan jeans mau 106,1112000,192,Quan jeans
+SKU0107,Ao khoac mau 107,111000,79,Ao khoac
+SKU0108,Vay mau 108,229000,123,Vay
+SKU0109,Ao thun mau 109,521000,178,Ao thun
+SKU0110,Quan jeans mau 110,1068000,199,Quan jeans
+SKU0111,Vay mau 111,1401000,124,Vay
+SKU0112,Non mau 112,1885000,2,Non
+SKU0113,Dong ho mau 113,666000,36,Dong ho
+SKU0114,Vay mau 114,464000,132,Vay
+SKU0115,Giay the thao mau 115,1593000,87,Giay the thao
+SKU0116,Tat mau 116,1070000,61,Tat
+SKU0117,Dong ho mau 117,878000,170,Dong ho
+SKU0118,Non mau 118,456000,162,Non
+SKU0119,That lung mau 119,1696000,193,That lung
+SKU0120,Tui xach mau 120,1852000,54,Tui xach
+SKU0121,That lung mau 121,499000,149,That lung
+SKU0122,Dong ho mau 122,479000,34,Dong ho
+SKU0123,Giay the thao mau 123,1066000,89,Giay the thao
+SKU0124,Ao thun mau 124,1506000,16,Ao thun
+SKU0125,Non mau 125,1733000,43,Non
+SKU0126,Quan jeans mau 126,972000,120,Quan jeans
+SKU0127,Non mau 127,1945000,54,Non
+SKU0128,That lung mau 128,833000,160,That lung
+SKU0129,Ao khoac mau 129,1061000,172,Ao khoac
+SKU0130,Dong ho mau 130,1516000,159,Dong ho
+SKU0131,Tat mau 131,706000,19,Tat
+SKU0132,Ao thun mau 132,619000,155,Ao thun
+SKU0133,Ao thun mau 133,1439000,181,Ao thun
+SKU0134,Non mau 134,1218000,90,Non
+SKU0135,Non mau 135,1379000,144,Non
+SKU0136,Ao thun mau 136,1362000,34,Ao thun
+SKU0137,That lung mau 137,981000,48,That lung
+SKU0138,Ao thun mau 138,1625000,68,Ao thun
+SKU0139,Tui xach mau 139,1645000,36,Tui xach
+SKU0140,Ao thun mau 140,1338000,29,Ao thun
+SKU0141,Tat mau 141,273000,161,Tat
+SKU0142,Ao khoac mau 142,1391000,163,Ao khoac
+SKU0143,Dong ho mau 143,209000,175,Dong ho
+SKU0144,Tui xach mau 144,458000,121,Tui xach
+SKU0145,Non mau 145,415000,182,Non
+SKU0146,Ao thun mau 146,1596000,120,Ao thun
+SKU0147,Ao khoac mau 147,1512000,9,Ao khoac
+SKU0148,Giay the thao mau 148,513000,69,Giay the thao
+SKU0149,Dong ho mau 149,1155000,178,Dong ho
+SKU0150,Ao khoac mau 150,1074000,157,Ao khoac
+SKU0151,Giay the thao mau 151,855000,179,Giay the thao
+SKU0152,Tui xach mau 152,228000,105,Tui xach
+SKU0153,That lung mau 153,316000,115,That lung
+SKU0154,Tat mau 154,453000,160,Tat
+SKU0155,Ao thun mau 155,821000,140,Ao thun
+SKU0156,Vay mau 156,1386000,128,Vay
+SKU0157,Dong ho mau 157,999000,83,Dong ho
+SKU0158,Tui xach mau 158,252000,184,Tui xach
+SKU0159,Quan jeans mau 159,486000,62,Quan jeans
+SKU0160,That lung mau 160,229000,79,That lung
+SKU0161,Ao khoac mau 161,1669000,82,Ao khoac
+SKU0162,Non mau 162,1913000,183,Non
+SKU0163,Ao thun mau 163,763000,129,Ao thun
+SKU0164,Quan jeans mau 164,126000,112,Quan jeans
+SKU0165,Dong ho mau 165,1177000,107,Dong ho
+SKU0166,Non mau 166,1048000,7,Non
+SKU0167,Tui xach mau 167,1707000,16,Tui xach
+SKU0168,That lung mau 168,1688000,8,That lung
+SKU0169,Giay the thao mau 169,1141000,85,Giay the thao
+SKU0170,Giay the thao mau 170,1013000,38,Giay the thao
+SKU0171,Ao khoac mau 171,1894000,185,Ao khoac
+SKU0172,Ao khoac mau 172,1770000,173,Ao khoac
+SKU0173,Tat mau 173,1986000,126,Tat
+SKU0174,Vay mau 174,1993000,176,Vay
+SKU0175,Quan jeans mau 175,1602000,56,Quan jeans
+SKU0176,Tat mau 176,1128000,143,Tat
+SKU0177,Non mau 177,1752000,186,Non
+SKU0178,Ao khoac mau 178,1358000,42,Ao khoac
+SKU0179,Ao khoac mau 179,1103000,143,Ao khoac
+SKU0180,Non mau 180,688000,171,Non
+SKU0181,That lung mau 181,1781000,156,That lung
+SKU0182,Tui xach mau 182,673000,36,Tui xach
+SKU0183,Ao khoac mau 183,1123000,69,Ao khoac
+SKU0184,Vay mau 184,1069000,51,Vay
+SKU0185,That lung mau 185,1147000,29,That lung
+SKU0186,Ao khoac mau 186,60000,154,Ao khoac
+SKU0187,That lung mau 187,106000,137,That lung
+SKU0188,Ao thun mau 188,1106000,102,Ao thun
+SKU0189,Ao khoac mau 189,1690000,144,Ao khoac
+SKU0190,Quan jeans mau 190,1055000,23,Quan jeans
+SKU0191,Giay the thao mau 191,184000,137,Giay the thao
+SKU0192,Tat mau 192,897000,103,Tat
+SKU0193,Non mau 193,554000,121,Non
+SKU0194,Tat mau 194,310000,86,Tat
+SKU0195,That lung mau 195,1895000,121,That lung
+SKU0196,Ao khoac mau 196,699000,27,Ao khoac
+SKU0197,Tui xach mau 197,909000,158,Tui xach
+SKU0198,Ao thun mau 198,1944000,66,Ao thun
+SKU0199,Giay the thao mau 199,1487000,199,Giay the thao
+SKU0200,Ao thun mau 200,122000,49,Ao thun
+SKU0201,Giay the thao mau 201,515000,3,Giay the thao
+SKU0202,Non mau 202,709000,185,Non
+SKU0203,Dong ho mau 203,550000,158,Dong ho
+SKU0204,Tat mau 204,264000,127,Tat
+SKU0205,Vay mau 205,301000,130,Vay
+SKU0206,Vay mau 206,563000,183,Vay
+SKU0207,Tui xach mau 207,1486000,135,Tui xach
+SKU0208,That lung mau 208,97000,96,That lung
+SKU0209,That lung mau 209,1739000,135,That lung
+SKU0210,Vay mau 210,377000,137,Vay
+SKU0211,Tui xach mau 211,1819000,161,Tui xach
+SKU0212,Ao khoac mau 212,1357000,55,Ao khoac
+SKU0213,Ao khoac mau 213,492000,138,Ao khoac
+SKU0214,Vay mau 214,1251000,34,Vay
+SKU0215,Tui xach mau 215,1923000,189,Tui xach
+SKU0216,Dong ho mau 216,1898000,46,Dong ho
+SKU0217,Dong ho mau 217,1285000,80,Dong ho
+SKU0218,Tui xach mau 218,496000,199,Tui xach
+SKU0219,Tui xach mau 219,1867000,24,Tui xach
+SKU0220,Giay the thao mau 220,1870000,61,Giay the thao
+SKU0221,Giay the thao mau 221,1538000,22,Giay the thao
+SKU0222,Non mau 222,844000,24,Non
+SKU0223,That lung mau 223,1754000,107,That lung
+SKU0224,Ao khoac mau 224,1667000,180,Ao khoac
+SKU0225,Giay the thao mau 225,460000,103,Giay the thao
+SKU0226,Ao thun mau 226,246000,51,Ao thun
+SKU0227,Vay mau 227,1447000,91,Vay
+SKU0228,Dong ho mau 228,286000,180,Dong ho
+SKU0229,Ao khoac mau 229,1349000,194,Ao khoac
+SKU0230,Dong ho mau 230,1079000,175,Dong ho
+SKU0231,Tui xach mau 231,1694000,18,Tui xach
+SKU0232,Tat mau 232,267000,6,Tat
+SKU0233,Ao thun mau 233,1610000,141,Ao thun
+SKU0234,Vay mau 234,1104000,145,Vay
+SKU0235,Tat mau 235,350000,48,Tat
+SKU0236,Giay the thao mau 236,285000,52,Giay the thao
+SKU0237,Giay the thao mau 237,1770000,40,Giay the thao
+SKU0238,Non mau 238,1948000,172,Non
+SKU0239,Quan jeans mau 239,1237000,15,Quan jeans
+SKU0240,Giay the thao mau 240,1998000,174,Giay the thao
+SKU0241,Tat mau 241,208000,195,Tat
+SKU0242,Quan jeans mau 242,719000,100,Quan jeans
+SKU0243,Tat mau 243,923000,131,Tat
+SKU0244,Dong ho mau 244,930000,53,Dong ho
+SKU0245,Vay mau 245,814000,3,Vay
+SKU0246,Ao thun mau 246,1779000,51,Ao thun
+SKU0247,Giay the thao mau 247,885000,116,Giay the thao
+SKU0248,Dong ho mau 248,1564000,94,Dong ho
+SKU0249,That lung mau 249,1937000,49,That lung
+SKU0250,Vay mau 250,388000,24,Vay
+SKU0251,Ao khoac mau 251,1672000,3,Ao khoac
+SKU0252,Dong ho mau 252,1879000,21,Dong ho
+SKU0253,That lung mau 253,1216000,153,That lung
+SKU0254,Tui xach mau 254,1082000,149,Tui xach
+SKU0255,Dong ho mau 255,1698000,195,Dong ho
+SKU0256,Non mau 256,622000,29,Non
+SKU0257,Giay the thao mau 257,1718000,103,Giay the thao
+SKU0258,Giay the thao mau 258,1886000,84,Giay the thao
+SKU0259,Ao khoac mau 259,1472000,94,Ao khoac
+SKU0260,That lung mau 260,1617000,46,That lung
+SKU0261,That lung mau 261,473000,184,That lung
+SKU0262,Giay the thao mau 262,194000,87,Giay the thao
+SKU0263,Non mau 263,1010000,25,Non
+SKU0264,Ao thun mau 264,1868000,91,Ao thun
+SKU0265,Vay mau 265,151000,59,Vay
+SKU0266,Non mau 266,1984000,170,Non
+SKU0267,Non mau 267,741000,55,Non
+SKU0268,That lung mau 268,1216000,46,That lung
+SKU0269,Ao khoac mau 269,207000,99,Ao khoac
+SKU0270,Ao khoac mau 270,1069000,164,Ao khoac
+SKU0271,Tui xach mau 271,1486000,30,Tui xach
+SKU0272,That lung mau 272,1227000,5,That lung
+SKU0273,Quan jeans mau 273,1310000,27,Quan jeans
+SKU0274,Tui xach mau 274,575000,113,Tui xach
+SKU0275,That lung mau 275,1083000,12,That lung
+SKU0276,Tui xach mau 276,1377000,96,Tui xach
+SKU0277,Ao thun mau 277,251000,66,Ao thun
+SKU0278,Non mau 278,614000,87,Non
+SKU0279,Ao khoac mau 279,1156000,130,Ao khoac
+SKU0280,That lung mau 280,1116000,145,That lung
+SKU0281,Quan jeans mau 281,1356000,113,Quan jeans
+SKU0282,Quan jeans mau 282,1175000,152,Quan jeans
+SKU0283,Ao thun mau 283,841000,40,Ao thun
+SKU0284,That lung mau 284,1016000,43,That lung
+SKU0285,Tat mau 285,1159000,156,Tat
+SKU0286,Vay mau 286,169000,109,Vay
+SKU0287,Tat mau 287,911000,72,Tat
+SKU0288,Ao khoac mau 288,866000,153,Ao khoac
+SKU0289,Non mau 289,798000,135,Non
+SKU0290,Non mau 290,1039000,167,Non
+SKU0291,Non mau 291,1198000,72,Non
+SKU0292,Non mau 292,105000,3,Non
+SKU0293,Tui xach mau 293,1249000,10,Tui xach
+SKU0294,Giay the thao mau 294,887000,193,Giay the thao
+SKU0295,That lung mau 295,158000,80,That lung
+SKU0296,That lung mau 296,152000,148,That lung
+SKU0297,Dong ho mau 297,200000,57,Dong ho
+SKU0298,That lung mau 298,1522000,122,That lung
+SKU0299,Non mau 299,1597000,62,Non
+SKU0300,Ao thun mau 300,1121000,25,Ao thun
+SKU0301,Tat mau 301,345000,62,Tat
+SKU0302,Vay mau 302,1496000,29,Vay
+SKU0303,Ao thun mau 303,1328000,106,Ao thun
+SKU0304,Tat mau 304,291000,52,Tat
+SKU0305,Ao thun mau 305,780000,135,Ao thun
+SKU0306,Giay the thao mau 306,304000,93,Giay the thao
+SKU0307,Tat mau 307,336000,170,Tat
+SKU0308,That lung mau 308,982000,153,That lung
+SKU0309,Non mau 309,1359000,149,Non
+SKU0310,That lung mau 310,795000,199,That lung
+SKU0311,Ao khoac mau 311,1719000,35,Ao khoac
+SKU0312,Non mau 312,1553000,32,Non
+SKU0313,Tui xach mau 313,1035000,29,Tui xach
+SKU0314,Ao khoac mau 314,1878000,79,Ao khoac
+SKU0315,Ao khoac mau 315,1329000,91,Ao khoac
+SKU0316,Non mau 316,606000,156,Non
+SKU0317,Vay mau 317,1481000,151,Vay
+SKU0318,Tui xach mau 318,1346000,71,Tui xach
+SKU0319,Tui xach mau 319,438000,63,Tui xach
+SKU0320,Ao khoac mau 320,1387000,50,Ao khoac
+SKU0321,Ao thun mau 321,1336000,15,Ao thun
+SKU0322,Ao thun mau 322,604000,66,Ao thun
+SKU0323,That lung mau 323,105000,159,That lung
+SKU0324,Ao thun mau 324,259000,56,Ao thun
+SKU0325,Ao khoac mau 325,619000,18,Ao khoac
+SKU0326,Quan jeans mau 326,1919000,173,Quan jeans
+SKU0327,Giay the thao mau 327,1177000,60,Giay the thao
+SKU0328,Dong ho mau 328,1041000,122,Dong ho
+SKU0329,Dong ho mau 329,481000,86,Dong ho
+SKU0330,Dong ho mau 330,1062000,190,Dong ho
+SKU0331,Giay the thao mau 331,1767000,19,Giay the thao
+SKU0332,Quan jeans mau 332,966000,159,Quan jeans
+SKU0333,Tui xach mau 333,960000,108,Tui xach
+SKU0334,Non mau 334,848000,38,Non
+SKU0335,Dong ho mau 335,364000,167,Dong ho
+SKU0336,Vay mau 336,716000,74,Vay
+SKU0337,Ao khoac mau 337,1604000,191,Ao khoac
+SKU0338,Giay the thao mau 338,925000,167,Giay the thao
+SKU0339,Dong ho mau 339,1239000,24,Dong ho
+SKU0340,Tat mau 340,1842000,82,Tat
+SKU0341,Quan jeans mau 341,1163000,21,Quan jeans
+SKU0342,That lung mau 342,1205000,145,That lung
+SKU0343,Tat mau 343,1719000,175,Tat
+SKU0344,Tat mau 344,662000,198,Tat
+SKU0345,Ao thun mau 345,205000,79,Ao thun
+SKU0346,Tui xach mau 346,1915000,169,Tui xach
+SKU0347,Vay mau 347,217000,177,Vay
+SKU0348,Non mau 348,1063000,185,Non
+SKU0349,Dong ho mau 349,629000,36,Dong ho
+SKU0350,Tui xach mau 350,782000,168,Tui xach
+SKU0351,Dong ho mau 351,800000,30,Dong ho
+SKU0352,Dong ho mau 352,1502000,112,Dong ho
+SKU0353,Vay mau 353,1268000,175,Vay
+SKU0354,Non mau 354,947000,135,Non
+SKU0355,Non mau 355,988000,81,Non
+SKU0356,Tui xach mau 356,868000,186,Tui xach
+SKU0357,Ao khoac mau 357,558000,21,Ao khoac
+SKU0358,Dong ho mau 358,1746000,93,Dong ho
+SKU0359,Ao thun mau 359,794000,173,Ao thun
+SKU0360,That lung mau 360,1247000,99,That lung
+SKU0361,Tui xach mau 361,1563000,144,Tui xach
+SKU0362,Dong ho mau 362,1682000,99,Dong ho
+SKU0363,Ao khoac mau 363,367000,151,Ao khoac
+SKU0364,Vay mau 364,413000,45,Vay
+SKU0365,Quan jeans mau 365,1604000,116,Quan jeans
+SKU0366,Non mau 366,1712000,5,Non
+SKU0367,Tui xach mau 367,1106000,14,Tui xach
+SKU0368,Ao khoac mau 368,374000,145,Ao khoac
+SKU0369,Non mau 369,95000,166,Non
+SKU0370,That lung mau 370,181000,148,That lung
+SKU0371,Ao khoac mau 371,675000,139,Ao khoac
+SKU0372,Quan jeans mau 372,735000,20,Quan jeans
+SKU0373,Non mau 373,1559000,26,Non
+SKU0374,Dong ho mau 374,223000,6,Dong ho
+SKU0375,Giay the thao mau 375,249000,190,Giay the thao
+SKU0376,That lung mau 376,552000,182,That lung
+SKU0377,Tui xach mau 377,1051000,195,Tui xach
+SKU0378,Ao khoac mau 378,742000,195,Ao khoac
+SKU0379,Tat mau 379,857000,89,Tat
+SKU0380,Dong ho mau 380,1703000,85,Dong ho
+SKU0381,Giay the thao mau 381,1061000,124,Giay the thao
+SKU0382,Ao khoac mau 382,1698000,184,Ao khoac
+SKU0383,Quan jeans mau 383,1500000,158,Quan jeans
+SKU0384,Ao thun mau 384,890000,193,Ao thun
+SKU0385,Dong ho mau 385,1797000,0,Dong ho
+SKU0386,That lung mau 386,1757000,22,That lung
+SKU0387,Tat mau 387,1158000,163,Tat
+SKU0388,Ao thun mau 388,1122000,92,Ao thun
+SKU0389,Ao thun mau 389,1693000,28,Ao thun
+SKU0390,That lung mau 390,1941000,107,That lung
+SKU0391,Giay the thao mau 391,553000,189,Giay the thao
+SKU0392,Giay the thao mau 392,1350000,96,Giay the thao
+SKU0393,Giay the thao mau 393,707000,52,Giay the thao
+SKU0394,That lung mau 394,920000,135,That lung
+SKU0395,Non mau 395,611000,15,Non
+SKU0396,Tat mau 396,681000,187,Tat
+SKU0397,Quan jeans mau 397,671000,165,Quan jeans
+SKU0398,Giay the thao mau 398,1639000,45,Giay the thao
+SKU0399,Ao thun mau 399,1592000,117,Ao thun
+SKU0400,Ao thun mau 400,1246000,123,Ao thun
+SKU0401,Ao thun mau 401,690000,27,Ao thun
+SKU0402,Tui xach mau 402,427000,91,Tui xach
+SKU0403,Tui xach mau 403,1254000,60,Tui xach
+SKU0404,Vay mau 404,1518000,120,Vay
+SKU0405,Vay mau 405,1091000,57,Vay
+SKU0406,Tat mau 406,428000,71,Tat
+SKU0407,That lung mau 407,403000,193,That lung
+SKU0408,Non mau 408,1333000,140,Non
+SKU0409,Ao khoac mau 409,1031000,66,Ao khoac
+SKU0410,Tat mau 410,1867000,103,Tat
+SKU0411,Dong ho mau 411,1402000,140,Dong ho
+SKU0412,Quan jeans mau 412,1038000,56,Quan jeans
+SKU0413,That lung mau 413,151000,55,That lung
+SKU0414,Giay the thao mau 414,1691000,98,Giay the thao
+SKU0415,Ao khoac mau 415,1677000,132,Ao khoac
+SKU0416,Non mau 416,1663000,14,Non
+SKU0417,Tui xach mau 417,1877000,2,Tui xach
+SKU0418,Tat mau 418,1903000,95,Tat
+SKU0419,Tat mau 419,1681000,63,Tat
+SKU0420,That lung mau 420,1291000,40,That lung
+SKU0421,That lung mau 421,371000,197,That lung
+SKU0422,Dong ho mau 422,346000,66,Dong ho
+SKU0423,Ao khoac mau 423,318000,163,Ao khoac
+SKU0424,Vay mau 424,595000,132,Vay
+SKU0425,Ao khoac mau 425,158000,38,Ao khoac
+SKU0426,Vay mau 426,1627000,45,Vay
+SKU0427,Ao thun mau 427,468000,38,Ao thun
+SKU0428,Giay the thao mau 428,218000,90,Giay the thao
+SKU0429,Non mau 429,1309000,183,Non
+SKU0430,Ao khoac mau 430,248000,122,Ao khoac
+SKU0431,Tat mau 431,219000,191,Tat
+SKU0432,Vay mau 432,1162000,129,Vay
+SKU0433,Non mau 433,88000,48,Non
+SKU0434,That lung mau 434,445000,174,That lung
+SKU0435,Quan jeans mau 435,1650000,112,Quan jeans
+SKU0436,Tui xach mau 436,126000,139,Tui xach
+SKU0437,That lung mau 437,1126000,126,That lung
+SKU0438,Giay the thao mau 438,1988000,79,Giay the thao
+SKU0439,Dong ho mau 439,686000,103,Dong ho
+SKU0440,Quan jeans mau 440,1189000,78,Quan jeans
+SKU0441,Tat mau 441,1416000,183,Tat
+SKU0442,Quan jeans mau 442,786000,19,Quan jeans
+SKU0443,Giay the thao mau 443,266000,170,Giay the thao
+SKU0444,That lung mau 444,1434000,118,That lung
+SKU0445,Quan jeans mau 445,1389000,113,Quan jeans
+SKU0446,Ao thun mau 446,1818000,96,Ao thun
+SKU0447,Tat mau 447,536000,75,Tat
+SKU0448,Vay mau 448,282000,117,Vay
+SKU0449,Ao thun mau 449,1803000,184,Ao thun
+SKU0450,Tui xach mau 450,1896000,157,Tui xach
+SKU0451,Giay the thao mau 451,644000,160,Giay the thao
+SKU0452,That lung mau 452,1969000,138,That lung
+SKU0453,Non mau 453,740000,193,Non
+SKU0454,That lung mau 454,1187000,170,That lung
+SKU0455,Quan jeans mau 455,575000,48,Quan jeans
+SKU0456,Tui xach mau 456,821000,187,Tui xach
+SKU0457,Quan jeans mau 457,724000,79,Quan jeans
+SKU0458,Non mau 458,1202000,120,Non
+SKU0459,Dong ho mau 459,965000,97,Dong ho
+SKU0460,Quan jeans mau 460,258000,36,Quan jeans
+SKU0461,Vay mau 461,243000,33,Vay
+SKU0462,Giay the thao mau 462,418000,49,Giay the thao
+SKU0463,That lung mau 463,124000,118,That lung
+SKU0464,Vay mau 464,1491000,23,Vay
+SKU0465,Quan jeans mau 465,514000,8,Quan jeans
+SKU0466,Giay the thao mau 466,304000,111,Giay the thao
+SKU0467,That lung mau 467,1629000,18,That lung
+SKU0468,Dong ho mau 468,1935000,109,Dong ho
+SKU0469,Ao khoac mau 469,334000,165,Ao khoac
+SKU0470,Tui xach mau 470,1620000,37,Tui xach
+SKU0471,That lung mau 471,1038000,84,That lung
+SKU0472,That lung mau 472,1325000,3,That lung
+SKU0473,That lung mau 473,1305000,179,That lung
+SKU0474,Dong ho mau 474,1665000,62,Dong ho
+SKU0475,Vay mau 475,1135000,4,Vay
+SKU0476,Non mau 476,727000,48,Non
+SKU0477,Dong ho mau 477,678000,166,Dong ho
+SKU0478,Tat mau 478,267000,142,Tat
+SKU0479,That lung mau 479,469000,130,That lung
+SKU0480,Dong ho mau 480,1664000,75,Dong ho
+SKU0481,Quan jeans mau 481,1302000,182,Quan jeans
+SKU0482,Giay the thao mau 482,569000,196,Giay the thao
+SKU0483,Ao khoac mau 483,1899000,76,Ao khoac
+SKU0484,Ao khoac mau 484,529000,90,Ao khoac
+SKU0485,Vay mau 485,1074000,131,Vay
+SKU0486,Giay the thao mau 486,1225000,182,Giay the thao
+SKU0487,Tui xach mau 487,1961000,132,Tui xach
+SKU0488,Tui xach mau 488,1211000,6,Tui xach
+SKU0489,Tui xach mau 489,1640000,21,Tui xach
+SKU0490,Giay the thao mau 490,550000,122,Giay the thao
+SKU0491,Vay mau 491,905000,178,Vay
+SKU0492,Dong ho mau 492,724000,23,Dong ho
+SKU0493,Dong ho mau 493,595000,118,Dong ho
+SKU0494,Quan jeans mau 494,976000,186,Quan jeans
+SKU0495,Giay the thao mau 495,538000,145,Giay the thao
+SKU0496,Ao khoac mau 496,1168000,143,Ao khoac
+SKU0497,Quan jeans mau 497,1197000,67,Quan jeans
+SKU0498,Giay the thao mau 498,1912000,190,Giay the thao
+SKU0499,Dong ho mau 499,1281000,37,Dong ho
+SKU0500,Quan jeans mau 500,1962000,0,Quan jeans
+SKU0501,Non mau 501,1453000,93,Non
+SKU0502,Tui xach mau 502,1603000,146,Tui xach
+SKU0503,Dong ho mau 503,1751000,42,Dong ho
+SKU0504,Giay the thao mau 504,1273000,140,Giay the thao
+SKU0505,Quan jeans mau 505,980000,8,Quan jeans
+SKU0506,That lung mau 506,418000,168,That lung
+SKU0507,Giay the thao mau 507,680000,193,Giay the thao
+SKU0508,That lung mau 508,1309000,151,That lung
+SKU0509,Ao thun mau 509,374000,51,Ao thun
+SKU0510,That lung mau 510,1008000,8,That lung
+SKU0511,Giay the thao mau 511,1131000,98,Giay the thao
+SKU0512,Quan jeans mau 512,1216000,103,Quan jeans
+SKU0513,Giay the thao mau 513,738000,133,Giay the thao
+SKU0514,Giay the thao mau 514,589000,62,Giay the thao
+SKU0515,Vay mau 515,1958000,85,Vay
+SKU0516,Ao thun mau 516,1364000,9,Ao thun
+SKU0517,Giay the thao mau 517,875000,127,Giay the thao
+SKU0518,Vay mau 518,259000,120,Vay
+SKU0519,Dong ho mau 519,892000,159,Dong ho
+SKU0520,Vay mau 520,1602000,104,Vay
+SKU0521,Non mau 521,1044000,118,Non
+SKU0522,That lung mau 522,1739000,111,That lung
+SKU0523,Quan jeans mau 523,1209000,29,Quan jeans
+SKU0524,Ao khoac mau 524,726000,134,Ao khoac
+SKU0525,Ao khoac mau 525,935000,107,Ao khoac
+SKU0526,Ao thun mau 526,706000,13,Ao thun
+SKU0527,Non mau 527,1535000,157,Non
+SKU0528,That lung mau 528,1549000,96,That lung
+SKU0529,Vay mau 529,709000,192,Vay
+SKU0530,Non mau 530,1857000,151,Non
+SKU0531,Quan jeans mau 531,550000,31,Quan jeans
+SKU0532,Tat mau 532,546000,128,Tat
+SKU0533,That lung mau 533,156000,121,That lung
+SKU0534,Quan jeans mau 534,1127000,61,Quan jeans
+SKU0535,Ao khoac mau 535,677000,168,Ao khoac
+SKU0536,That lung mau 536,1975000,60,That lung
+SKU0537,Quan jeans mau 537,1916000,187,Quan jeans
+SKU0538,Dong ho mau 538,1824000,139,Dong ho
+SKU0539,That lung mau 539,1204000,42,That lung
+SKU0540,Tui xach mau 540,1380000,191,Tui xach
+SKU0541,That lung mau 541,1210000,31,That lung
+SKU0542,Quan jeans mau 542,251000,133,Quan jeans
+SKU0543,Giay the thao mau 543,303000,137,Giay the thao
+SKU0544,Vay mau 544,1997000,116,Vay
+SKU0545,Ao thun mau 545,656000,62,Ao thun
+SKU0546,Non mau 546,98000,83,Non
+SKU0547,Giay the thao mau 547,178000,112,Giay the thao
+SKU0548,Tat mau 548,1720000,135,Tat
+SKU0549,That lung mau 549,339000,91,That lung
+SKU0550,Vay mau 550,522000,11,Vay
+SKU0551,Non mau 551,113000,116,Non
+SKU0552,Dong ho mau 552,680000,83,Dong ho
+SKU0553,Tat mau 553,343000,198,Tat
+SKU0554,Tat mau 554,1849000,52,Tat
+SKU0555,Tui xach mau 555,654000,177,Tui xach
+SKU0556,Ao thun mau 556,450000,80,Ao thun
+SKU0557,Dong ho mau 557,1891000,120,Dong ho
+SKU0558,Ao thun mau 558,402000,162,Ao thun
+SKU0559,Ao khoac mau 559,463000,136,Ao khoac
+SKU0560,Tui xach mau 560,442000,12,Tui xach
+SKU0561,Quan jeans mau 561,676000,185,Quan jeans
+SKU0562,Dong ho mau 562,1893000,70,Dong ho
+SKU0563,That lung mau 563,1510000,34,That lung
+SKU0564,Dong ho mau 564,1475000,199,Dong ho
+SKU0565,Tat mau 565,900000,20,Tat
+SKU0566,Giay the thao mau 566,507000,78,Giay the thao
+SKU0567,Quan jeans mau 567,1505000,176,Quan jeans
+SKU0568,Tui xach mau 568,600000,46,Tui xach
+SKU0569,Tui xach mau 569,1076000,170,Tui xach
+SKU0570,Non mau 570,1668000,69,Non
+SKU0571,Dong ho mau 571,1696000,169,Dong ho
+SKU0572,Ao khoac mau 572,1861000,29,Ao khoac
+SKU0573,Vay mau 573,1106000,58,Vay
+SKU0574,Non mau 574,1883000,46,Non
+SKU0575,Tui xach mau 575,616000,33,Tui xach
+SKU0576,Quan jeans mau 576,997000,19,Quan jeans
+SKU0577,Tat mau 577,1928000,135,Tat
+SKU0578,Quan jeans mau 578,1137000,11,Quan jeans
+SKU0579,Ao thun mau 579,1278000,150,Ao thun
+SKU0580,Non mau 580,1150000,64,Non
+SKU0581,That lung mau 581,1694000,145,That lung
+SKU0582,Quan jeans mau 582,386000,72,Quan jeans
+SKU0583,Tui xach mau 583,553000,45,Tui xach
+SKU0584,Non mau 584,1553000,140,Non
+SKU0585,Ao thun mau 585,431000,38,Ao thun
+SKU0586,Ao thun mau 586,1323000,118,Ao thun
+SKU0587,Vay mau 587,837000,0,Vay
+SKU0588,Tat mau 588,173000,46,Tat
+SKU0589,Quan jeans mau 589,1188000,198,Quan jeans
+SKU0590,Dong ho mau 590,707000,168,Dong ho
+SKU0591,Tat mau 591,1653000,8,Tat
+SKU0592,Ao khoac mau 592,646000,129,Ao khoac
+SKU0593,Ao khoac mau 593,1574000,136,Ao khoac
+SKU0594,Giay the thao mau 594,1266000,199,Giay the thao
+SKU0595,Giay the thao mau 595,279000,155,Giay the thao
+SKU0596,That lung mau 596,531000,171,That lung
+SKU0597,Tat mau 597,1171000,197,Tat
+SKU0598,Non mau 598,1660000,183,Non
+SKU0599,Tui xach mau 599,581000,125,Tui xach
+SKU0600,Ao khoac mau 600,503000,148,Ao khoac
+SKU0601,Vay mau 601,1071000,66,Vay
+SKU0602,Ao thun mau 602,464000,152,Ao thun
+SKU0603,Ao thun mau 603,1222000,114,Ao thun
+SKU0604,Giay the thao mau 604,715000,38,Giay the thao
+SKU0605,Vay mau 605,86000,155,Vay
+SKU0606,Tat mau 606,1701000,111,Tat
+SKU0607,Ao khoac mau 607,954000,185,Ao khoac
+SKU0608,Non mau 608,1804000,7,Non
+SKU0609,Quan jeans mau 609,284000,45,Quan jeans
+SKU0610,Vay mau 610,1360000,139,Vay
+SKU0611,Vay mau 611,1671000,184,Vay
+SKU0612,Tui xach mau 612,1326000,37,Tui xach
+SKU0613,Ao thun mau 613,686000,108,Ao thun
+SKU0614,Ao thun mau 614,1474000,80,Ao thun
+SKU0615,Vay mau 615,1562000,134,Vay
+SKU0616,Non mau 616,1617000,150,Non
+SKU0617,Tat mau 617,231000,166,Tat
+SKU0618,Ao khoac mau 618,401000,96,Ao khoac
+SKU0619,Non mau 619,558000,40,Non
+SKU0620,Tat mau 620,1464000,168,Tat
+SKU0621,Vay mau 621,1661000,116,Vay
+SKU0622,Ao thun mau 622,696000,105,Ao thun
+SKU0623,Tat mau 623,796000,178,Tat
+SKU0624,Tui xach mau 624,1491000,10,Tui xach
+SKU0625,Giay the thao mau 625,1052000,193,Giay the thao
+SKU0626,Vay mau 626,325000,37,Vay
+SKU0627,Tat mau 627,1118000,190,Tat
+SKU0628,Ao thun mau 628,56000,61,Ao thun
+SKU0629,That lung mau 629,1872000,134,That lung
+SKU0630,Giay the thao mau 630,237000,100,Giay the thao
+SKU0631,Ao khoac mau 631,660000,120,Ao khoac
+SKU0632,That lung mau 632,1966000,19,That lung
+SKU0633,Ao thun mau 633,1442000,183,Ao thun
+SKU0634,Vay mau 634,520000,75,Vay
+SKU0635,Non mau 635,293000,141,Non
+SKU0636,Tui xach mau 636,906000,118,Tui xach
+SKU0637,Quan jeans mau 637,1959000,58,Quan jeans
+SKU0638,Dong ho mau 638,682000,86,Dong ho
+SKU0639,Vay mau 639,497000,10,Vay
+SKU0640,Giay the thao mau 640,875000,149,Giay the thao
+SKU0641,Ao thun mau 641,1560000,87,Ao thun
+SKU0642,Vay mau 642,1472000,151,Vay
+SKU0643,Giay the thao mau 643,997000,100,Giay the thao
+SKU0644,Tui xach mau 644,830000,96,Tui xach
+SKU0645,Ao thun mau 645,491000,107,Ao thun
+SKU0646,Dong ho mau 646,554000,47,Dong ho
+SKU0647,Ao khoac mau 647,1696000,41,Ao khoac
+SKU0648,Tat mau 648,467000,102,Tat
+SKU0649,Tui xach mau 649,1266000,119,Tui xach
+SKU0650,Non mau 650,1017000,114,Non
+SKU0651,Tat mau 651,1333000,173,Tat
+SKU0652,Giay the thao mau 652,1816000,124,Giay the thao
+SKU0653,Tui xach mau 653,1156000,98,Tui xach
+SKU0654,That lung mau 654,199000,12,That lung
+SKU0655,Non mau 655,793000,70,Non
+SKU0656,Vay mau 656,88000,132,Vay
+SKU0657,Giay the thao mau 657,1568000,67,Giay the thao
+SKU0658,Ao khoac mau 658,854000,145,Ao khoac
+SKU0659,Tui xach mau 659,600000,26,Tui xach
+SKU0660,Dong ho mau 660,167000,39,Dong ho
+SKU0661,Dong ho mau 661,330000,196,Dong ho
+SKU0662,Tui xach mau 662,1531000,30,Tui xach
+SKU0663,Ao thun mau 663,709000,98,Ao thun
+SKU0664,Tat mau 664,220000,97,Tat
+SKU0665,Dong ho mau 665,574000,197,Dong ho
+SKU0666,Ao khoac mau 666,1420000,14,Ao khoac
+SKU0667,Non mau 667,856000,155,Non
+SKU0668,Tui xach mau 668,1050000,10,Tui xach
+SKU0669,Tui xach mau 669,358000,131,Tui xach
+SKU0670,Vay mau 670,311000,8,Vay
+SKU0671,Tui xach mau 671,689000,105,Tui xach
+SKU0672,That lung mau 672,1030000,139,That lung
+SKU0673,Giay the thao mau 673,1108000,180,Giay the thao
+SKU0674,Ao khoac mau 674,583000,80,Ao khoac
+SKU0675,Tat mau 675,1414000,96,Tat
+SKU0676,Giay the thao mau 676,1852000,52,Giay the thao
+SKU0677,Non mau 677,1145000,182,Non
+SKU0678,Tat mau 678,880000,34,Tat
+SKU0679,That lung mau 679,1108000,91,That lung
+SKU0680,Tui xach mau 680,260000,74,Tui xach
+SKU0681,Dong ho mau 681,756000,156,Dong ho
+SKU0682,Tui xach mau 682,337000,10,Tui xach
+SKU0683,Ao thun mau 683,1580000,161,Ao thun
+SKU0684,Tat mau 684,1209000,2,Tat
+SKU0685,Non mau 685,1402000,171,Non
+SKU0686,Quan jeans mau 686,1932000,55,Quan jeans
+SKU0687,Ao khoac mau 687,1461000,90,Ao khoac
+SKU0688,Quan jeans mau 688,1636000,95,Quan jeans
+SKU0689,Tui xach mau 689,1654000,161,Tui xach
+SKU0690,Non mau 690,234000,109,Non
+SKU0691,Quan jeans mau 691,853000,126,Quan jeans
+SKU0692,Ao thun mau 692,1053000,98,Ao thun
+SKU0693,Dong ho mau 693,632000,127,Dong ho
+SKU0694,Non mau 694,503000,40,Non
+SKU0695,That lung mau 695,463000,121,That lung
+SKU0696,Giay the thao mau 696,768000,170,Giay the thao
+SKU0697,Tui xach mau 697,1115000,23,Tui xach
+SKU0698,Dong ho mau 698,1908000,108,Dong ho
+SKU0699,Giay the thao mau 699,1029000,149,Giay the thao
+SKU0700,Non mau 700,1486000,141,Non
+SKU0701,Non mau 701,1483000,5,Non
+SKU0702,That lung mau 702,296000,93,That lung
+SKU0703,Quan jeans mau 703,1918000,103,Quan jeans
+SKU0704,Non mau 704,161000,96,Non
+SKU0705,Tat mau 705,1784000,149,Tat
+SKU0706,Non mau 706,1010000,184,Non
+SKU0707,Dong ho mau 707,1864000,64,Dong ho
+SKU0708,Quan jeans mau 708,98000,9,Quan jeans
+SKU0709,Dong ho mau 709,712000,95,Dong ho
+SKU0710,Vay mau 710,658000,67,Vay
+SKU0711,Giay the thao mau 711,1365000,120,Giay the thao
+SKU0712,That lung mau 712,1310000,87,That lung
+SKU0713,Dong ho mau 713,113000,147,Dong ho
+SKU0714,Tui xach mau 714,1629000,19,Tui xach
+SKU0715,Ao thun mau 715,1321000,138,Ao thun
+SKU0716,That lung mau 716,1305000,106,That lung
+SKU0717,Quan jeans mau 717,615000,17,Quan jeans
+SKU0718,Tat mau 718,1851000,115,Tat
+SKU0719,That lung mau 719,1912000,98,That lung
+SKU0720,Ao thun mau 720,1696000,34,Ao thun
+SKU0721,Ao khoac mau 721,608000,79,Ao khoac
+SKU0722,Tat mau 722,788000,121,Tat
+SKU0723,Ao thun mau 723,356000,154,Ao thun
+SKU0724,Tui xach mau 724,602000,58,Tui xach
+SKU0725,Non mau 725,1442000,56,Non
+SKU0726,Tui xach mau 726,1116000,0,Tui xach
+SKU0727,Ao khoac mau 727,856000,0,Ao khoac
+SKU0728,Tui xach mau 728,1170000,126,Tui xach
+SKU0729,Ao khoac mau 729,211000,159,Ao khoac
+SKU0730,Ao khoac mau 730,1860000,176,Ao khoac
+SKU0731,Dong ho mau 731,590000,88,Dong ho
+SKU0732,Quan jeans mau 732,1865000,4,Quan jeans
+SKU0733,Dong ho mau 733,1699000,183,Dong ho
+SKU0734,Tui xach mau 734,1474000,101,Tui xach
+SKU0735,Giay the thao mau 735,443000,41,Giay the thao
+SKU0736,Giay the thao mau 736,732000,159,Giay the thao
+SKU0737,Tat mau 737,1698000,144,Tat
+SKU0738,Non mau 738,806000,106,Non
+SKU0739,Non mau 739,801000,191,Non
+SKU0740,Ao khoac mau 740,1070000,60,Ao khoac
+SKU0741,Tui xach mau 741,791000,83,Tui xach
+SKU0742,Giay the thao mau 742,1928000,131,Giay the thao
+SKU0743,Giay the thao mau 743,1847000,16,Giay the thao
+SKU0744,Quan jeans mau 744,1724000,26,Quan jeans
+SKU0745,Non mau 745,280000,115,Non
+SKU0746,Ao khoac mau 746,1631000,173,Ao khoac
+SKU0747,Tat mau 747,132000,41,Tat
+SKU0748,Vay mau 748,1824000,105,Vay
+SKU0749,Tat mau 749,159000,88,Tat
+SKU0750,Non mau 750,863000,129,Non
+SKU0751,That lung mau 751,568000,183,That lung
+SKU0752,Non mau 752,803000,183,Non
+SKU0753,Dong ho mau 753,425000,85,Dong ho
+SKU0754,Tui xach mau 754,1775000,144,Tui xach
+SKU0755,Giay the thao mau 755,1212000,107,Giay the thao
+SKU0756,Giay the thao mau 756,1325000,189,Giay the thao
+SKU0757,Non mau 757,1690000,41,Non
+SKU0758,Giay the thao mau 758,461000,96,Giay the thao
+SKU0759,Vay mau 759,1420000,74,Vay
+SKU0760,Tui xach mau 760,1385000,47,Tui xach
+SKU0761,Ao thun mau 761,1016000,149,Ao thun
+SKU0762,Giay the thao mau 762,598000,176,Giay the thao
+SKU0763,Non mau 763,908000,64,Non
+SKU0764,That lung mau 764,841000,173,That lung
+SKU0765,Giay the thao mau 765,149000,40,Giay the thao
+SKU0766,Quan jeans mau 766,1833000,10,Quan jeans
+SKU0767,Tui xach mau 767,635000,91,Tui xach
+SKU0768,Ao khoac mau 768,1691000,30,Ao khoac
+SKU0769,That lung mau 769,725000,6,That lung
+SKU0770,Ao khoac mau 770,1802000,123,Ao khoac
+SKU0771,Giay the thao mau 771,814000,17,Giay the thao
+SKU0772,Non mau 772,948000,166,Non
+SKU0773,Non mau 773,508000,100,Non
+SKU0774,Vay mau 774,885000,195,Vay
+SKU0775,Giay the thao mau 775,1230000,99,Giay the thao
+SKU0776,Tui xach mau 776,1168000,72,Tui xach
+SKU0777,Giay the thao mau 777,955000,44,Giay the thao
+SKU0778,Quan jeans mau 778,1189000,64,Quan jeans
+SKU0779,Tat mau 779,936000,30,Tat
+SKU0780,Giay the thao mau 780,712000,4,Giay the thao
+SKU0781,Non mau 781,1209000,145,Non
+SKU0782,Giay the thao mau 782,610000,160,Giay the thao
+SKU0783,That lung mau 783,611000,82,That lung
+SKU0784,Tui xach mau 784,215000,123,Tui xach
+SKU0785,Tui xach mau 785,799000,141,Tui xach
+SKU0786,Non mau 786,1194000,13,Non
+SKU0787,Giay the thao mau 787,181000,1,Giay the thao
+SKU0788,Non mau 788,1422000,20,Non
+SKU0789,Ao thun mau 789,423000,86,Ao thun
+SKU0790,Tat mau 790,336000,51,Tat
+SKU0791,That lung mau 791,1041000,8,That lung
+SKU0792,That lung mau 792,769000,143,That lung
+SKU0793,That lung mau 793,1191000,14,That lung
+SKU0794,Tui xach mau 794,1177000,157,Tui xach
+SKU0795,Vay mau 795,566000,70,Vay
+SKU0796,Tui xach mau 796,1972000,74,Tui xach
+SKU0797,Tui xach mau 797,1698000,113,Tui xach
+SKU0798,Vay mau 798,1757000,185,Vay
+SKU0799,Ao thun mau 799,410000,6,Ao thun
+SKU0800,Giay the thao mau 800,1153000,30,Giay the thao
+SKU0801,Quan jeans mau 801,605000,91,Quan jeans
+SKU0802,Ao thun mau 802,1593000,142,Ao thun
+SKU0803,Non mau 803,178000,131,Non
+SKU0804,Tat mau 804,71000,53,Tat
+SKU0805,Quan jeans mau 805,796000,2,Quan jeans
+SKU0806,Ao khoac mau 806,592000,62,Ao khoac
+SKU0807,Tat mau 807,867000,78,Tat
+SKU0808,Ao khoac mau 808,1745000,170,Ao khoac
+SKU0809,Quan jeans mau 809,1967000,123,Quan jeans
+SKU0810,That lung mau 810,1770000,180,That lung
+SKU0811,That lung mau 811,563000,159,That lung
+SKU0812,Ao thun mau 812,69000,147,Ao thun
+SKU0813,Giay the thao mau 813,515000,82,Giay the thao
+SKU0814,That lung mau 814,1533000,94,That lung
+SKU0815,Ao khoac mau 815,1395000,70,Ao khoac
+SKU0816,Dong ho mau 816,1333000,163,Dong ho
+SKU0817,Tat mau 817,775000,79,Tat
+SKU0818,Non mau 818,186000,167,Non
+SKU0819,Dong ho mau 819,1266000,24,Dong ho
+SKU0820,Non mau 820,735000,54,Non
+SKU0821,Giay the thao mau 821,482000,12,Giay the thao
+SKU0822,Giay the thao mau 822,1168000,77,Giay the thao
+SKU0823,Tui xach mau 823,413000,88,Tui xach
+SKU0824,Quan jeans mau 824,368000,36,Quan jeans
+SKU0825,Dong ho mau 825,767000,46,Dong ho
+SKU0826,That lung mau 826,95000,2,That lung
+SKU0827,That lung mau 827,1079000,13,That lung
+SKU0828,That lung mau 828,244000,82,That lung
+SKU0829,Ao khoac mau 829,1770000,194,Ao khoac
+SKU0830,Tui xach mau 830,92000,44,Tui xach
+SKU0831,Dong ho mau 831,186000,193,Dong ho
+SKU0832,Vay mau 832,271000,148,Vay
+SKU0833,Dong ho mau 833,930000,121,Dong ho
+SKU0834,Tui xach mau 834,1072000,104,Tui xach
+SKU0835,Giay the thao mau 835,1714000,69,Giay the thao
+SKU0836,Quan jeans mau 836,1436000,99,Quan jeans
+SKU0837,Dong ho mau 837,1855000,46,Dong ho
+SKU0838,Dong ho mau 838,1125000,2,Dong ho
+SKU0839,Giay the thao mau 839,1545000,162,Giay the thao
+SKU0840,That lung mau 840,1915000,164,That lung
+SKU0841,Ao thun mau 841,484000,157,Ao thun
+SKU0842,Vay mau 842,755000,112,Vay
+SKU0843,That lung mau 843,1083000,145,That lung
+SKU0844,Quan jeans mau 844,298000,189,Quan jeans
+SKU0845,Tat mau 845,943000,170,Tat
+SKU0846,Tat mau 846,908000,98,Tat
+SKU0847,Ao khoac mau 847,521000,96,Ao khoac
+SKU0848,Vay mau 848,1158000,146,Vay
+SKU0849,Ao thun mau 849,1105000,8,Ao thun
+SKU0850,Ao khoac mau 850,1334000,115,Ao khoac
+SKU0851,Tat mau 851,631000,151,Tat
+SKU0852,Ao thun mau 852,1267000,13,Ao thun
+SKU0853,Dong ho mau 853,361000,137,Dong ho
+SKU0854,Tat mau 854,722000,65,Tat
+SKU0855,Vay mau 855,690000,48,Vay
+SKU0856,Tat mau 856,1179000,102,Tat
+SKU0857,Ao thun mau 857,1826000,32,Ao thun
+SKU0858,Tat mau 858,277000,59,Tat
+SKU0859,Giay the thao mau 859,1770000,166,Giay the thao
+SKU0860,Giay the thao mau 860,1748000,29,Giay the thao
+SKU0861,Quan jeans mau 861,1097000,64,Quan jeans
+SKU0862,Non mau 862,182000,47,Non
+SKU0863,Ao thun mau 863,1507000,87,Ao thun
+SKU0864,Non mau 864,1110000,89,Non
+SKU0865,Tat mau 865,474000,137,Tat
+SKU0866,Ao thun mau 866,1822000,109,Ao thun
+SKU0867,Tui xach mau 867,1051000,71,Tui xach
+SKU0868,Tui xach mau 868,200000,27,Tui xach
+SKU0869,Ao khoac mau 869,952000,193,Ao khoac
+SKU0870,Tat mau 870,1845000,61,Tat
+SKU0871,Quan jeans mau 871,1688000,127,Quan jeans
+SKU0872,Ao thun mau 872,1628000,140,Ao thun
+SKU0873,Quan jeans mau 873,1681000,38,Quan jeans
+SKU0874,Dong ho mau 874,415000,25,Dong ho
+SKU0875,Dong ho mau 875,125000,88,Dong ho
+SKU0876,Tui xach mau 876,1757000,73,Tui xach
+SKU0877,Quan jeans mau 877,902000,46,Quan jeans
+SKU0878,Vay mau 878,845000,7,Vay
+SKU0879,Vay mau 879,1003000,125,Vay
+SKU0880,Quan jeans mau 880,230000,166,Quan jeans
+SKU0881,Tui xach mau 881,1140000,161,Tui xach
+SKU0882,Dong ho mau 882,1845000,186,Dong ho
+SKU0883,Tui xach mau 883,1196000,171,Tui xach
+SKU0884,That lung mau 884,824000,3,That lung
+SKU0885,Dong ho mau 885,1483000,80,Dong ho
+SKU0886,Non mau 886,1398000,154,Non
+SKU0887,Tui xach mau 887,1473000,53,Tui xach
+SKU0888,Giay the thao mau 888,1619000,32,Giay the thao
+SKU0889,Giay the thao mau 889,1470000,148,Giay the thao
+SKU0890,Tat mau 890,134000,33,Tat
+SKU0891,Non mau 891,287000,66,Non
+SKU0892,Dong ho mau 892,1299000,159,Dong ho
+SKU0893,Dong ho mau 893,679000,50,Dong ho
+SKU0894,Ao thun mau 894,191000,177,Ao thun
+SKU0895,Tui xach mau 895,1557000,183,Tui xach
+SKU0896,Dong ho mau 896,1832000,79,Dong ho
+SKU0897,That lung mau 897,459000,37,That lung
+SKU0898,Quan jeans mau 898,1342000,68,Quan jeans
+SKU0899,That lung mau 899,817000,156,That lung
+SKU0900,That lung mau 900,621000,116,That lung
+SKU0901,Giay the thao mau 901,1087000,31,Giay the thao
+SKU0902,Quan jeans mau 902,759000,131,Quan jeans
+SKU0903,That lung mau 903,531000,126,That lung
+SKU0904,Vay mau 904,290000,72,Vay
+SKU0905,Quan jeans mau 905,1837000,73,Quan jeans
+SKU0906,Quan jeans mau 906,1435000,165,Quan jeans
+SKU0907,Tat mau 907,512000,122,Tat
+SKU0908,That lung mau 908,456000,190,That lung
+SKU0909,That lung mau 909,1281000,56,That lung
+SKU0910,Tat mau 910,1360000,16,Tat
+SKU0911,Dong ho mau 911,908000,85,Dong ho
+SKU0912,Non mau 912,1246000,112,Non
+SKU0913,Non mau 913,649000,169,Non
+SKU0914,Ao thun mau 914,1426000,156,Ao thun
+SKU0915,Tui xach mau 915,80000,105,Tui xach
+SKU0916,Dong ho mau 916,320000,151,Dong ho
+SKU0917,Non mau 917,844000,107,Non
+SKU0918,Non mau 918,749000,26,Non
+SKU0919,Vay mau 919,263000,139,Vay
+SKU0920,Quan jeans mau 920,978000,53,Quan jeans
+SKU0921,Quan jeans mau 921,1668000,93,Quan jeans
+SKU0922,Ao thun mau 922,816000,7,Ao thun
+SKU0923,Vay mau 923,1420000,178,Vay
+SKU0924,Dong ho mau 924,1888000,5,Dong ho
+SKU0925,Giay the thao mau 925,1010000,18,Giay the thao
+SKU0926,Dong ho mau 926,399000,118,Dong ho
+SKU0927,Ao khoac mau 927,697000,122,Ao khoac
+SKU0928,Vay mau 928,174000,56,Vay
+SKU0929,Ao thun mau 929,1667000,101,Ao thun
+SKU0930,That lung mau 930,1747000,58,That lung
+SKU0931,Ao khoac mau 931,1485000,28,Ao khoac
+SKU0932,Ao thun mau 932,186000,118,Ao thun
+SKU0933,That lung mau 933,1668000,167,That lung
+SKU0934,Tui xach mau 934,1110000,149,Tui xach
+SKU0935,Tui xach mau 935,1068000,94,Tui xach
+SKU0936,Giay the thao mau 936,1105000,101,Giay the thao
+SKU0937,Quan jeans mau 937,1569000,21,Quan jeans
+SKU0938,Ao thun mau 938,391000,166,Ao thun
+SKU0939,Vay mau 939,1660000,189,Vay
+SKU0940,Non mau 940,1408000,187,Non
+SKU0941,Tat mau 941,1639000,30,Tat
+SKU0942,That lung mau 942,1009000,39,That lung
+SKU0943,Ao thun mau 943,809000,93,Ao thun
+SKU0944,Ao thun mau 944,273000,89,Ao thun
+SKU0945,That lung mau 945,1147000,143,That lung
+SKU0946,Ao khoac mau 946,277000,198,Ao khoac
+SKU0947,Quan jeans mau 947,667000,129,Quan jeans
+SKU0948,Vay mau 948,305000,17,Vay
+SKU0949,Vay mau 949,537000,33,Vay
+SKU0950,Quan jeans mau 950,1093000,131,Quan jeans
+SKU0951,Non mau 951,652000,90,Non
+SKU0952,Tui xach mau 952,555000,151,Tui xach
+SKU0953,That lung mau 953,1005000,13,That lung
+SKU0954,Tui xach mau 954,1256000,115,Tui xach
+SKU0955,Giay the thao mau 955,1193000,26,Giay the thao
+SKU0956,Tat mau 956,331000,26,Tat
+SKU0957,Ao khoac mau 957,367000,36,Ao khoac
+SKU0958,Vay mau 958,1125000,44,Vay
+SKU0959,That lung mau 959,1315000,156,That lung
+SKU0960,Quan jeans mau 960,896000,2,Quan jeans
+SKU0961,Tui xach mau 961,364000,28,Tui xach
+SKU0962,That lung mau 962,370000,75,That lung
+SKU0963,Ao khoac mau 963,1316000,7,Ao khoac
+SKU0964,That lung mau 964,275000,126,That lung
+SKU0965,Non mau 965,1917000,139,Non
+SKU0966,Ao thun mau 966,848000,106,Ao thun
+SKU0967,Non mau 967,210000,54,Non
+SKU0968,Non mau 968,1149000,28,Non
+SKU0969,That lung mau 969,723000,125,That lung
+SKU0970,Tui xach mau 970,1389000,143,Tui xach
+SKU0971,Giay the thao mau 971,1213000,128,Giay the thao
+SKU0972,Quan jeans mau 972,857000,160,Quan jeans
+SKU0973,Non mau 973,597000,189,Non
+SKU0974,Vay mau 974,578000,56,Vay
+SKU0975,Dong ho mau 975,222000,109,Dong ho
+SKU0976,Tat mau 976,837000,91,Tat
+SKU0977,That lung mau 977,733000,115,That lung
+SKU0978,Quan jeans mau 978,151000,79,Quan jeans
+SKU0979,Ao khoac mau 979,176000,41,Ao khoac
+SKU0980,Ao khoac mau 980,832000,140,Ao khoac
+SKU0981,Dong ho mau 981,868000,57,Dong ho
+SKU0982,Quan jeans mau 982,1510000,95,Quan jeans
+SKU0983,Ao thun mau 983,693000,92,Ao thun
+SKU0984,Tat mau 984,1997000,58,Tat
+SKU0985,Ao khoac mau 985,1584000,134,Ao khoac
+SKU0986,Tat mau 986,1551000,2,Tat
+SKU0987,Dong ho mau 987,882000,151,Dong ho
+SKU0988,Quan jeans mau 988,64000,176,Quan jeans
+SKU0989,Vay mau 989,781000,63,Vay
+SKU0990,Dong ho mau 990,1274000,177,Dong ho
+SKU0991,Dong ho mau 991,1770000,77,Dong ho
+SKU0992,Tui xach mau 992,1297000,195,Tui xach
+SKU0993,Vay mau 993,164000,80,Vay
+SKU0994,Giay the thao mau 994,1069000,30,Giay the thao
+SKU0995,Ao khoac mau 995,1603000,192,Ao khoac
+SKU0996,Dong ho mau 996,158000,23,Dong ho
+SKU0997,Tui xach mau 997,566000,150,Tui xach
+SKU0998,Non mau 998,1704000,108,Non
+SKU0999,Dong ho mau 999,873000,22,Dong ho
+SKU1000,Non mau 1000,1221000,174,Non

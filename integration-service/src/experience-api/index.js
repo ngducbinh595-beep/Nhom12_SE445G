@@ -19,9 +19,12 @@ async function dashboardSummary(messaging) {
     legacySystems: await systemApi.checkLegacyHealth(),
     orders: {
       total: orders.allOrders().length,
-      processing: orders.allOrders().filter(o => o.status === 'PROCESSING').length
+      processing: orders.allOrders().filter(o => o.status === 'PROCESSING').length,
+      byStatus: orders.countByStatus()
     },
     dlqDepth: await messaging.queueDepth('orders.dlq'),
+    throughput: orders.perMinute(10),          // don/phut, 10 phut gan nhat
+    faults: systemApi.getFaults(),
     checkedAt: new Date().toISOString()
   };
 }

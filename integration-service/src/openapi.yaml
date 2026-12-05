@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: ABC Retail - Integration Platform API
+  version: 1.0.0
+  description: >
+    Nen tang tich hop cua ABC Retail (Nhom 11, SE445). Moi request di qua Kong Gateway (cong 8000),
+    bat buoc co JWT (Authorization: Bearer <token>, HS256, iss=ecommerce-web, co claim exp).
+    Gioi han tan suat: tra ton kho va AI 20 request/phut, dat hang 60 request/phut, vuot nguong tra 429.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Kong API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Inventory
+  - name: Orders
+  - name: AI
+  - name: Admin
+paths:
+  /api/v1/products/{sku}/stock:
+    get:
+      tags: [Inventory]
+      summary: Tra ton kho theo SKU (dong bo)
+      description: Process API goi System API, System API goi WMS va dich ma_hang/kha_dung sang sku/availableStock.
+      operationId: getStock
+      x-ai-testable: true
+      parameters:
+        - name: sku
+          in: path
+          required: true
+          schema: { type: string }
+          example: SKU123
+      responses:
+        '200':
+          description: Con hang
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stock' }
+        '401': { description: Thieu hoac sai JWT, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '404':
+          description: SKU khong ton tai (SKU_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '429': { description: Vuot gioi han tan suat, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '503':
+          description: WMS khong phan hoi (WMS_UNAVAILABLE)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /api/v1/orders:
+    post:
+      tags: [Orders]
+      summary: Tao don hang (dong bo kiem kho, bat dong bo van chuyen va diem thuong)
+      description: >
+        Kiem ton kho, giu hang, thu tien, luu don, phat su kien order.created va tra loi ngay (201, status PROCESSING).
+        TMS tao van don va CRM cong diem chay song song phia sau. Header Idempotency-Key chong dat trung.
+      operationId: createOrder
+      x-ai-testable: true
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string }
+          example: KEY-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderRequest' }
+            example:
+              customerId: CUS-001
+              items:
+                - { sku: SKU123, quantity: 2 }
+      responses:
+        '201':
+          description: Don da tao (hoac tra lai don cu neu cung Idempotency-Key)
+          headers:
+            Idempotent-Replayed:
+              description: "true khi tra lai don cu"
+              schema: { type: string }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }
+        '400':
+          description: Du lieu khong hop le (VALIDATION_ERROR)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '401': { description: Thieu hoac sai JWT, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '402':
+          description: Thanh toan bi tu choi (PAYMENT_DECLINED); hang da giu duoc tra lai kho
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '404':
+          description: SKU khong ton tai
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '409':
+          description: Khong du ton kho (INSUFFICIENT_STOCK) hoac Idempotency-Key da dung cho don khac (IDEMPOTENCY_KEY_REUSED)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '429': { description: Vuot gioi han tan suat, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '503':
+          description: He thong cu hoac RabbitMQ khong san sang
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /api/v1/orders/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Xem mot don hang
+      operationId: getOrder
+      x-ai-testable: true
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string }
+          example: ORD-00000000
+      responses:
+        '200':
+          description: Don hang
+          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }
+        '401': { description: Thieu hoac sai JWT, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '404':
+          description: Khong tim thay don (ORDER_NOT_FOUND)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /api/v1/ai/mapping:
+    post:
+      tags: [AI]
+      summary: AI anh xa du lieu POS cu sang Canonical Data Model
+      description: >
+        Nhan JSON hoac XML (truong raw). Dau ra cua AI luon duoc kiem tra: du truong, dung kieu,
+        gia tri phai co that trong du lieu goc. Thieu truong bat buoc tra 422.
+      operationId: aiMapping
+      x-ai-testable: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+            example: { MA_SP: SKU789, TEN_SP: Giay sneaker trang, SOLUONG: "2", GIABAN: "1.250.000" }
+      responses:
+        '200':
+          description: Dau ra hop le
+          content: { application/json: { schema: { $ref: '#/components/schemas/MappingResult' } } }
+        '400': { description: Body rong (VALIDATION_ERROR), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '401': { description: Thieu hoac sai JWT, content: { application/json: { schema: { $ref: '#/components/schemas/GatewayMessage' } } } }
+        '422': { description: AI tra thieu truong hoac gia tri bia (AI_INVALID_OUTPUT), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '503': { description: Khong goi duoc dich vu AI (AI_UNAVAILABLE), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/ai/generate-tests:
+    post:
+      tags: [AI]
+      summary: AI sinh test case tu file OpenAPI nay (Postman Collection va PyTest)
+      operationId: aiGenerateTests
+      responses:
+        '200': { description: Bo test da kiem tra, content: { application/json: { schema: { type: object } } } }
+        '422': { description: Khong test case nao hop le (AI_INVALID_OUTPUT), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '503': { description: Khong goi duoc dich vu AI, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/ai/analyze-logs:
+    post:
+      tags: [AI]
+      summary: AIOps - phan tich 20 dong log gan nhat, de xuat nguyen nhan va cach khac phuc
+      operationId: aiAnalyzeLogs
+      responses:
+        '200': { description: Ket qua phan tich, content: { application/json: { schema: { type: object } } } }
+  /api/v1/admin/dlq:
+    get:
+      tags: [Admin]
+      summary: Xem tin nhan trong orders.dlq (khong lay ra khoi hang doi)
+      operationId: getDlq
+      responses:
+        '200': { description: Danh sach tin trong DLQ, content: { application/json: { schema: { type: object } } } }
+        '503': { description: RabbitMQ khong san sang, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/admin/dlq/replay:
+    post:
+      tags: [Admin]
+      summary: Dua tin trong DLQ ve lai hang doi chinh (x-attempt = 0)
+      operationId: replayDlq
+      responses:
+        '200': { description: So tin da xu ly lai, content: { application/json: { schema: { type: object } } } }
+  /api/v1/admin/faults:
+    get:
+      tags: [Admin]
+      summary: Xem cong tac tiem loi
+      operationId: getFaults
+      responses:
+        '200': { description: Trang thai cac cong tac, content: { application/json: { schema: { type: object } } } }
+    post:
+      tags: [Admin]
+      summary: Bat/tat gia lap TMS chet (de demo kich ban 3 tu Dashboard)
+      operationId: setFaults
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { tmsDown: { type: boolean } } }
+            example: { tmsDown: true }
+      responses:
+        '200': { description: Trang thai moi, content: { application/json: { schema: { type: object } } } }
+  /api/v1/admin/batch/product-sync:
+    post:
+      tags: [Admin]
+      summary: Chay job dong bo danh muc san pham sang 15 website (theo lo)
+      description: >
+        Doc products.csv, chia lo 100 ban ghi, day qua REST vao 15 website chi nhanh.
+        Lo loi duoc ghi vao danh sach that bai, job tiep tuc lo ke tiep. Chay lai khong nhan doi du lieu.
+      operationId: runProductSync
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, properties: { failBatches: { type: array, items: { type: integer } } } }
+            example: { failBatches: [7] }
+      responses:
+        '200': { description: Bao cao job, content: { application/json: { schema: { type: object } } } }
+        '409': { description: Job dang chay (BATCH_RUNNING), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/admin/batch/status:
+    get:
+      tags: [Admin]
+      summary: Trang thai job theo lo va so san pham tren tung website
+      operationId: getBatchStatus
+      responses:
+        '200': { description: Trang thai, content: { application/json: { schema: { type: object } } } }
+  /api/v1/dashboard/summary:
+    get:
+      tags: [Admin]
+      summary: Tom tat he thong cho Dashboard (trang thai 4 he thong cu, don hang, DLQ, thong luong)
+      operationId: dashboardSummary
+      responses:
+        '200': { description: Tom tat, content: { application/json: { schema: { type: object } } } }
+  /api/v1/docs/openapi.yaml:
+    get:
+      tags: [Admin]
+      summary: Dac ta OpenAPI nay
+      operationId: getOpenApi
+      responses:
+        '200': { description: File YAML, content: { text/yaml: { schema: { type: string } } } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Stock:
+      type: object
+      required: [sku, name, availableStock, warehouseId]
+      properties:
+        sku: { type: string, example: SKU123 }
+        name: { type: string, example: Ao thun co tron }
+        availableStock: { type: integer, example: 42 }
+        warehouseId: { type: string, example: HCM-01 }
+    OrderRequest:
+      type: object
+      required: [customerId, items]
+      properties:
+        customerId: { type: string, example: CUS-001 }
+        address: { type: string, example: "123 Nguyen Van Linh, Da Nang" }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [sku, quantity]
+            properties:
+              sku: { type: string, example: SKU123 }
+              quantity: { type: integer, minimum: 1, example: 2 }
+    Order:
+      type: object
+      properties:
+        orderId: { type: string, example: ORD-A4D7D78B }
+        customerId: { type: string }
+        totalAmount: { type: integer, example: 300000 }
+        status: { type: string, enum: [PROCESSING, CONFIRMED, SHIPMENT_FAILED] }
+        reservations: { type: array, items: { type: object } }
+        paymentId: { type: string }
+        createdAt: { type: string, format: date-time }
+    MappingResult:
+      type: object
+      properties:
+        input: { type: object }
+        output:
+          type: object
+          required: [sku, quantity, unitPrice]
+          properties:
+            sku: { type: string }
+            name: { type: string, nullable: true }
+            quantity: { type: integer }
+            unitPrice: { type: integer }
+        meta: { type: object }
+    Error:
+      type: object
+      description: Cau truc loi chung cua moi endpoint (ham sendError)
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: INSUFFICIENT_STOCK }
+            message: { type: string }
+            details: { type: object }
+            correlationId: { type: string }
+    GatewayMessage:
+      type: object
+      description: Phan hoi do Kong tra khi chan request (401, 429)
+      properties:
+        message: { type: string }
