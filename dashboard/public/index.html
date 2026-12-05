@@ -37,16 +37,27 @@ pre{background:var(--term);color:#D6E4DC;font-family:var(--mono);font-size:12.5p
     padding:13px 15px;border-radius:5px;overflow-x:auto;margin:10px 0 0;white-space:pre-wrap;min-height:70px}
 .note{background:var(--amber-lite);border-left:3px solid var(--amber);padding:10px 13px;
       border-radius:0 4px 4px 0;font-size:13.5px;margin:14px 0}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.chart-box{position:relative;height:210px;margin-top:8px}
-textarea{width:100%;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:10px 12px;
-         border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink);
-         resize:vertical;margin-bottom:8px}
-.row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 10px}
-.row-head h2{margin:0}
+
+.card.alert{border-color:var(--brick);background:var(--brick-lite)}
+.card.alert .v{color:var(--brick)}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:13px 15px;margin-top:10px}
+.panel.alert{border-color:var(--brick)}
+.panel h3{font-size:13.5px;margin:0 0 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1 1 320px;min-width:0}
+textarea,select{font:inherit;font-size:12.5px;font-family:var(--mono);width:100%;border:1px solid var(--rule);
+  border-radius:4px;padding:9px 11px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.hint{color:var(--soft);font-size:12.5px;margin:6px 0 0}
+.dlq-item{border-top:1px solid var(--rule);padding:8px 0;font-size:13px}
+.dlq-item:first-child{border-top:0}
+.dlq-item code{font-family:var(--mono);font-size:12px;background:var(--paper);padding:1px 5px;border-radius:3px}
+button.danger{background:var(--brick);border-color:var(--brick)}
+button.danger:hover{background:#962b19}
+.chart-box{position:relative;height:220px;max-width:520px}
+.hidden{display:none}
 footer{color:var(--soft);font-size:12.5px;margin:30px 0 40px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -65,166 +76,174 @@ footer{color:var(--soft);font-size:12.5px;margin:30px 0 40px}
   <h2>Chỉ số</h2>
   <div class="grid" id="metrics"></div>
 
+  <div class="panel alert hidden" id="dlqPanel">
+    <h3>Hàng đợi lỗi (DLQ) — có đơn hàng đang chờ xử lý</h3>
+    <div id="dlqList" class="hint">Bấm "Xem chi tiết" để tải nội dung.</div>
+    <div class="btns" style="margin-top:10px">
+      <button class="alt" id="dlqView">Xem chi tiết</button>
+      <button class="danger" id="dlqReplay">Xử lý lại tất cả</button>
+    </div>
+    <p class="hint">Đơn trong DLQ không mất. Sau khi hệ thống lỗi (ví dụ TMS) chạy lại, bấm "Xử lý lại" để đưa chúng về hàng đợi chính.</p>
+  </div>
+
   <h2>Chạy thử kịch bản</h2>
   <div class="btns">
     <button data-s="stock">Tra tồn kho</button>
     <button data-s="order">Đặt một đơn hàng</button>
+    <button data-s="idem" class="alt">Chống trùng · cùng Idempotency-Key</button>
     <button data-s="ratelimit" class="alt">Bắn 30 request · kiểm tra 429</button>
   </div>
   <pre id="out">Bấm một nút để chạy kịch bản.</pre>
 
-  <h2>Biểu đồ trạng thái (Chart.js)</h2>
-  <div class="charts">
-    <div class="card">
-      <div class="n">Trạng thái hệ thống &amp; đơn hàng</div>
-      <div class="chart-box"><canvas id="systemChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="n">Mã trạng thái HTTP (khi chạy kịch bản)</div>
-      <div class="chart-box"><canvas id="statusChart"></canvas></div>
-    </div>
+  <h2>Mã trạng thái của lần bắn 30 request gần nhất</h2>
+  <div class="panel">
+    <div class="chart-box"><canvas id="codesChart"></canvas></div>
+    <p class="hint" id="chartHint">Chưa có dữ liệu — bấm "Bắn 30 request".</p>
   </div>
 
-  <div class="row-head">
-    <h2>Hàng đợi lỗi (orders.dlq)</h2>
-    <button id="btnDlq" class="alt" type="button">Tải lại DLQ</button>
+  <h2>Hàng đợi RabbitMQ <span class="hint" id="streamState" style="font-weight:400"></span></h2>
+  <div class="panel">
+    <div id="queues" class="hint">Đang tải...</div>
+    <p class="hint">Đọc từ RabbitMQ Management API, đẩy về trình duyệt bằng SSE mỗi 3 giây.</p>
   </div>
-  <pre id="dlqOut">Đang tải hàng đợi lỗi...</pre>
 
-  <h2>Chuyển đổi dữ liệu POS bằng AI</h2>
-  <div class="card">
-    <textarea id="posInput" rows="5">{"MA_SP":"SKU123","TEN_SP":"Ao thun ABC","So_Luong":3,"GiaBan":"1.250.000","NgayBan":"15/09/2026"}</textarea>
+  <h2>Thông lượng đơn hàng (đơn/phút, 10 phút gần nhất)</h2>
+  <div class="panel">
+    <div class="chart-box"><canvas id="tpChart"></canvas></div>
+  </div>
+
+  <h2>Giả lập sự cố và job theo lô</h2>
+  <div class="panel">
     <div class="btns">
-      <button id="btnAiMap" type="button">Chuyển đổi bằng AI</button>
-      <button id="btnSampleJson" class="alt" type="button">Mẫu JSON POS cũ</button>
-      <button id="btnSampleXml" class="alt" type="button">Mẫu XML POS cũ</button>
+      <button class="danger" id="simDown">Giả lập TMS chết</button>
+      <button class="alt" id="simUp">Bật lại TMS</button>
+      <button id="batchRun">Chạy job đồng bộ sản phẩm (15 website)</button>
+      <button class="alt" id="batchFail">Chạy job, giả lập lô 7 lỗi</button>
     </div>
-    <pre id="aiOut">Nhập dữ liệu POS cũ (JSON hoặc XML) rồi bấm "Chuyển đổi bằng AI".</pre>
+    <div id="faultBanner" class="hint hidden" style="color:var(--brick);font-weight:600;margin-top:8px">Đang giả lập TMS chết: đơn mới sẽ thử lại 3 lần rồi vào DLQ.</div>
+    <pre id="opsOut" style="min-height:60px">Bấm một nút để chạy.</pre>
+    <p class="hint">"Giả lập TMS chết" chỉ bật cờ lỗi trong tầng tích hợp để demo kịch bản 3 ngay trên màn hình. Kịch bản kiểm thử chính thức vẫn dùng <code>docker compose stop mock-tms</code>.</p>
+  </div>
+
+  <h2>AIOps và AI sinh test</h2>
+  <div class="panel">
+    <div class="btns">
+      <button id="aiopsRun">Phân tích 20 dòng log gần nhất</button>
+      <button class="alt" id="genTests">AI sinh test từ OpenAPI</button>
+    </div>
+    <pre id="aiOpsOut" style="min-height:60px">Kết quả hiện ở đây.</pre>
+    <p class="hint">AIOps chỉ nhận dòng log thật làm bằng chứng. AI sinh test chỉ giữ test case khớp đặc tả OpenAPI.</p>
+  </div>
+
+  <h2>Chuyển đổi dữ liệu POS cũ bằng AI</h2>
+  <div class="panel">
+    <div class="row">
+      <div>
+        <select id="aiSample"></select>
+        <textarea id="aiIn" spellcheck="false" style="margin-top:8px" placeholder="Dán JSON hoặc XML của POS cũ vào đây"></textarea>
+      </div>
+      <div>
+        <pre id="aiOut" style="margin-top:0;min-height:196px">Kết quả hiện ở đây.</pre>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button id="aiRun">Chuyển đổi bằng AI</button>
+      <span class="hint" id="aiTime" style="align-self:center;margin:0"></span>
+    </div>
+    <p class="hint">Kết quả của AI luôn được kiểm tra trước khi hiển thị: đủ trường, đúng kiểu, và giá trị phải có thật trong dữ liệu gốc.</p>
   </div>
 
   <footer>Gateway <code>:8000</code> · RabbitMQ <code>:15672</code> · Dashboard <code>:3000</code></footer>
 </div>
 
+<script src="/vendor/chart.js/chart.umd.js"></script>
 <script>
 const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const httpCounts = { '2xx': 0, '401/403': 0, '429': 0, 'Khác': 0 };
-let systemChart = null;
-let statusChart = null;
-
-function initCharts(){
-  if (typeof Chart === 'undefined') return;
-
-  systemChart = new Chart($('#systemChart'), {
-    type: 'bar',
-    data: {
-      labels: ['Hệ thống UP', 'Hệ thống DOWN', 'Tổng đơn', 'Đang xử lý', 'Tin nhắn DLQ'],
-      datasets: [{
-        label: 'Số lượng',
-        data: [0, 0, 0, 0, 0],
-        backgroundColor: ['#1F5E4A', '#B3341F', '#4A5A52', '#A8730B', '#B3341F'],
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
-  });
-
-  statusChart = new Chart($('#statusChart'), {
-    type: 'bar',
-    data: {
-      labels: Object.keys(httpCounts),
-      datasets: [{
-        label: 'Số request',
-        data: Object.values(httpCounts),
-        backgroundColor: ['#1F5E4A', '#A8730B', '#B3341F', '#6B7280'],
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
-  });
-}
-
-function recordStatusCode(code){
-  if (code >= 200 && code < 300) httpCounts['2xx'] += 1;
-  else if (code === 401 || code === 403) httpCounts['401/403'] += 1;
-  else if (code === 429) httpCounts['429'] += 1;
-  else httpCounts['Khác'] += 1;
-
-  if (statusChart) {
-    statusChart.data.datasets[0].data = Object.values(httpCounts);
-    statusChart.update();
-  }
-}
-
-function card(name, value, state){
+function card(name, value, state, extraCls){
   const cls = state === 'UP' ? 'up' : state === 'DOWN' ? 'down' : 'unk';
   const tcl = state === 'UP' ? 'up-t' : state === 'DOWN' ? 'down-t' : '';
-  return `<div class="card"><div class="n">${name}</div>
+  return `<div class="card ${extraCls||''}"><div class="n">${name}</div>
           <div class="v ${tcl}"><span class="dot ${cls}"></span>${value}</div></div>`;
 }
 
-async function refreshDlq(){
-  try{
-    const r = await fetch('/api/dlq');
-    const d = await r.json();
-    if (!r.ok || d.error) {
-      $('#dlqOut').textContent = 'Không đọc được DLQ: ' + (d.error || r.status);
-      return;
-    }
-    if (!d.messages || d.messages.length === 0) {
-      $('#dlqOut').textContent = 'Không có tin nhắn lỗi nào trong orders.dlq.';
-      return;
-    }
-    $('#dlqOut').textContent = JSON.stringify(d, null, 2);
-  }catch(e){
-    $('#dlqOut').textContent = 'Lỗi khi tải DLQ: ' + e.message;
+function renderSummary(d){
+  if(!d || d.error){ $('#systems').innerHTML = card('Integration Service','DOWN','DOWN'); return; }
+
+  $('#systems').innerHTML = Object.entries(d.legacySystems || {})
+    .map(([k,v]) => card(k.toUpperCase(), v, v)).join('');
+
+  const dlq = d.dlqDepth;
+  const confirmed = d.orders?.byStatus?.CONFIRMED ?? 0;
+  $('#metrics').innerHTML =
+    card('Tổng đơn hàng', d.orders?.total ?? 0, '') +
+    card('Đang xử lý', d.orders?.processing ?? 0, '') +
+    card('Đã xác nhận', confirmed, '') +
+    card('Hàng đợi lỗi', dlq ?? '—', dlq > 0 ? 'DOWN' : 'UP', dlq > 0 ? 'alert' : '');
+
+  // O canh bao DLQ: > 0 thi do va hien nut xem chi tiet
+  $('#dlqPanel').classList.toggle('hidden', !(dlq > 0));
+  $('#faultBanner').classList.toggle('hidden', !d.faults?.tmsDown);
+  if(Array.isArray(d.throughput)) drawThroughput(d.throughput);
+}
+
+function renderQueues(q){
+  const box = $('#queues');
+  if(!q){ box.textContent = 'Không đọc được RabbitMQ Management API.'; return; }
+  box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
+    '<tr style="text-align:left;color:var(--soft)"><th>Hàng đợi</th><th>Tổng</th><th>Sẵn sàng</th><th>Đang xử lý</th><th>Consumer</th></tr>' +
+    q.map(x => `<tr style="border-top:1px solid var(--rule)${x.name==='orders.dlq' && x.messages>0 ? ';color:var(--brick);font-weight:600' : ''}"><td><code>${esc(x.name)}</code></td><td>${x.messages}</td><td>${x.ready}</td><td>${x.unacked}</td><td>${x.consumers}</td></tr>`).join('') +
+    '</table>';
+}
+
+let tpChart = null;
+function drawThroughput(arr){
+  if(typeof Chart === 'undefined') return;
+  const labels = arr.map((_, i) => i === arr.length - 1 ? 'nay' : `-${arr.length - 1 - i}p`);
+  if(!tpChart){
+    tpChart = new Chart($('#tpChart'), {
+      type: 'line',
+      data: { labels, datasets: [{ data: arr, borderColor: '#1F5E4A', backgroundColor: 'rgba(31,94,74,.15)', fill: true, tension: .25, pointRadius: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false,
+                 plugins: { legend: { display: false } },
+                 scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  } else {
+    tpChart.data.labels = labels;
+    tpChart.data.datasets[0].data = arr;
+    tpChart.update();
   }
 }
 
+// Du phong khi trinh duyet/mang khong ho tro SSE: hoi 5 giay mot lan nhu ban dau
 async function refresh(){
   try{
     const r = await fetch('/api/summary');
-    const d = await r.json();
-    if(d.error){ $('#systems').innerHTML = card('Integration Service','DOWN','DOWN'); return; }
-
-    const legacyEntries = Object.entries(d.legacySystems || {});
-    $('#systems').innerHTML = legacyEntries
-      .map(([k,v]) => card(k.toUpperCase(), v, v)).join('');
-
-    const dlq = d.dlqDepth;
-    $('#metrics').innerHTML =
-      card('Tổng đơn hàng', d.orders?.total ?? 0, '') +
-      card('Đang xử lý', d.orders?.processing ?? 0, '') +
-      card('Hàng đợi lỗi', dlq ?? '—', dlq > 0 ? 'DOWN' : 'UP');
-
-    if (systemChart) {
-      const upCount = legacyEntries.filter(([, v]) => v === 'UP').length;
-      const downCount = legacyEntries.filter(([, v]) => v === 'DOWN').length;
-      systemChart.data.datasets[0].data = [
-        upCount,
-        downCount,
-        d.orders?.total ?? 0,
-        d.orders?.processing ?? 0,
-        dlq ?? 0
-      ];
-      systemChart.update();
-    }
+    renderSummary(await r.json());
   }catch(e){
     $('#systems').innerHTML = card('Dashboard', 'mất kết nối', 'DOWN');
   }
-  refreshDlq();
 }
 
+// ---------- Bieu do ma trang thai ----------
+let chart = null;
+function drawChart(r){
+  if(typeof Chart === 'undefined'){ $('#chartHint').textContent = 'Không tải được Chart.js'; return; }
+  const data = [r.so200, r.so429, r.khac];
+  if(chart) chart.destroy();
+  chart = new Chart($('#codesChart'), {
+    type: 'bar',
+    data: { labels: ['200 (thành công)', '429 (bị chặn)', 'Khác'],
+            datasets: [{ data, backgroundColor: ['#1F5E4A', '#B3341F', '#8A968F'] }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+               plugins: { legend: { display: false } },
+               scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  $('#chartHint').textContent = `${r.so200} request đầu được chấp nhận, ${r.so429} request sau bị Kong chặn bằng mã 429.`;
+}
+
+// ---------- Chay kich ban ----------
 document.querySelectorAll('button[data-s]').forEach(b => {
   b.addEventListener('click', async () => {
     const all = document.querySelectorAll('button[data-s]');
@@ -232,70 +251,149 @@ document.querySelectorAll('button[data-s]').forEach(b => {
     $('#out').textContent = 'Đang chạy...';
     try{
       const r = await fetch('/api/run/' + b.dataset.s, { method:'POST' });
-      const data = await r.json();
-      $('#out').textContent = JSON.stringify(data, null, 2);
-
-      if (b.dataset.s === 'ratelimit' && Array.isArray(data?.result?.codes)) {
-        data.result.codes.forEach(recordStatusCode);
-      } else {
-        recordStatusCode(data?.statusCode || r.status);
-      }
+      const j = await r.json();
+      $('#out').textContent = JSON.stringify(j, null, 2);
+      if(b.dataset.s === 'ratelimit' && j.ok) drawChart(j.result);
     }catch(e){
       $('#out').textContent = 'Lỗi: ' + e.message;
-      recordStatusCode(0);
     }
     all.forEach(x => x.disabled = false);
     refresh();
   });
 });
 
-$('#btnDlq').addEventListener('click', refreshDlq);
-
-$('#btnSampleJson').addEventListener('click', () => {
-  $('#posInput').value = JSON.stringify({
-    MA_SP: 'SKU123',
-    TEN_SP: 'Ao thun ABC',
-    So_Luong: 3,
-    GiaBan: '1.250.000',
-    NgayBan: '15/09/2026'
-  }, null, 2);
+// ---------- DLQ ----------
+$('#dlqView').addEventListener('click', async () => {
+  $('#dlqList').textContent = 'Đang tải...';
+  const r = await fetch('/api/dlq');
+  const j = await r.json();
+  if(!r.ok){ $('#dlqList').textContent = 'Lỗi: ' + JSON.stringify(j.error); return; }
+  $('#dlqList').innerHTML = j.items.length === 0 ? 'DLQ trống.' : j.items.map(i => `
+    <div class="dlq-item">
+      Đơn <code>${esc(i.orderId)}</code> · hàng đợi gốc <code>${esc(i.originQueue)}</code>
+      · lý do <code>${esc(i.reason)}</code><br>
+      Lỗi cuối: ${esc(i.lastError || '(không rõ — service đã khởi động lại)')}<br>
+      Khách <code>${esc(i.data?.customerId)}</code> · tổng ${esc(i.data?.totalAmount)} đ
+    </div>`).join('');
 });
 
-$('#btnSampleXml').addEventListener('click', () => {
-  $('#posInput').value = '<PosTransaction><MaSP>SKU456</MaSP><TenSP>Quan Jean</TenSP><SoLuong>2</SoLuong><GiaBan>450.000</GiaBan><NgayBan>20/09/2026</NgayBan></PosTransaction>';
+$('#dlqReplay').addEventListener('click', async () => {
+  if(!confirm('Đưa toàn bộ tin nhắn trong DLQ về lại hàng đợi chính?')) return;
+  $('#dlqList').textContent = 'Đang xử lý lại...';
+  const r = await fetch('/api/dlq/replay', { method:'POST' });
+  const j = await r.json();
+  $('#out').textContent = JSON.stringify(j, null, 2);
+  $('#dlqList').textContent = j.ok ? `Đã đưa ${j.result.replayed} tin nhắn về hàng đợi chính.` : 'Lỗi xử lý lại.';
+  setTimeout(refresh, 2500);
+  refresh();
 });
 
-$('#btnAiMap').addEventListener('click', async () => {
-  const rawText = $('#posInput').value.trim();
-  if (!rawText) {
-    $('#aiOut').textContent = 'Vui lòng nhập dữ liệu POS trước khi gửi.';
-    return;
-  }
-  $('#btnAiMap').disabled = true;
-  $('#aiOut').textContent = 'Đang gọi API AI (/api/v1/ai/mapping)...';
+// ---------- AI chuyen doi ----------
+const SAMPLES = {
+  'Mẫu 1 · JSON chuẩn': { MA_SP:'SKU123', TEN_SP:'Ao thun co tron', SOLUONG:5, GIABAN:150000, NGAY_BAN:'15/09/2026' },
+  'Mẫu 2 · giá là chuỗi có dấu chấm': { MA_SP:'SKU789', TEN_SP:'Giay sneaker trang', SOLUONG:'2', GIABAN:'1.250.000', NGAY_BAN:'15/09/2026' },
+  'Mẫu 3 · thiếu trường': { MaSP:'SKU321', So_Luong:1, NGAY_BAN:'2026-09-15' },
+  'Mẫu 4 · tên trường tiếng Anh': { item_code:'SKU456', qty:3, price_vnd:890000, sold_at:'2026-09-15T10:30:00+07:00' },
+  'Mẫu 5 · XML': '<GiaoDich><MaSP>SKU123</MaSP><SoLuong>4</SoLuong><GiaBan>150000</GiaBan></GiaoDich>'
+};
+const sel = $('#aiSample');
+Object.keys(SAMPLES).forEach(k => sel.add(new Option(k, k)));
+function loadSample(){
+  const v = SAMPLES[sel.value];
+  $('#aiIn').value = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+}
+sel.addEventListener('change', loadSample);
+loadSample();
+
+$('#aiRun').addEventListener('click', async () => {
+  const text = $('#aiIn').value.trim();
+  let payload;
+  try{ payload = JSON.parse(text); }catch{ payload = { raw: text }; }   // khong phai JSON -> coi la XML/van ban
+  $('#aiRun').disabled = true;
+  $('#aiOut').textContent = 'Đang gọi AI (lần đầu có thể mất vài chục giây)...';
+  $('#aiTime').textContent = '';
   try{
-    let rawData = rawText;
-    if (rawText.startsWith('{')) {
-      try { rawData = JSON.parse(rawText); } catch {}
+    const r = await fetch('/api/ai/mapping', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if(j.ok){
+      $('#aiOut').textContent = JSON.stringify(j.result.output, null, 2);
+      const m = j.result.meta;
+      $('#aiTime').textContent = `${m.provider}/${m.model} · ${m.attempts} lần gọi · AI ${m.elapsedMs} ms · tổng ${j.totalMs} ms`;
+    }else{
+      $('#aiOut').textContent = JSON.stringify(j.error, null, 2);
+      $('#aiTime').textContent = `Bị từ chối sau ${j.totalMs} ms`;
     }
-    const r = await fetch('/api/ai/mapping', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rawData })
-    });
-    const data = await r.json();
-    $('#aiOut').textContent = JSON.stringify(data, null, 2);
-    recordStatusCode(data?.statusCode || r.status);
   }catch(e){
-    $('#aiOut').textContent = 'Lỗi gọi AI: ' + e.message;
-    recordStatusCode(0);
+    $('#aiOut').textContent = 'Lỗi: ' + e.message;
   }
-  $('#btnAiMap').disabled = false;
+  $('#aiRun').disabled = false;
 });
 
-initCharts();
-refresh();
-setInterval(refresh, 5000);
+// ---------- Nut gia lap su co, job theo lo, AIOps, AI sinh test ----------
+async function post(url, body){
+  const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+function busy(btn, on){ btn.disabled = on; }
+
+$('#simDown').addEventListener('click', async () => { const j = await post('/api/sim/tms/down'); $('#opsOut').textContent = JSON.stringify(j, null, 2); refresh(); });
+$('#simUp').addEventListener('click', async () => { const j = await post('/api/sim/tms/up'); $('#opsOut').textContent = JSON.stringify(j, null, 2); refresh(); });
+
+async function runBatch(btn, body){
+  busy(btn, true); $('#opsOut').textContent = 'Đang chạy job...';
+  const j = await post('/api/batch/run', body);
+  if(j.ok){
+    const r = j.result;
+    $('#opsOut').textContent = `${r.summary}\n${r.totalRecords} bản ghi, ${r.batchesTotal} lô x ${r.batchSize}, ${r.websites} website, ${r.durationMs} ms\n` +
+      (r.failed.length ? 'Lô lỗi: ' + r.failed.map(f => `lô ${f.batch} (${f.firstSku}..${f.lastSku}): ${f.reason}`).join('; ') : 'Không có lô lỗi') +
+      (r.skipped.length ? `\nBỏ qua ${r.skipped.length} lô đã xong từ lần chạy trước (không nhân đôi dữ liệu)` : '');
+  } else { $('#opsOut').textContent = JSON.stringify(j.error, null, 2); }
+  busy(btn, false);
+}
+$('#batchRun').addEventListener('click', e => runBatch(e.target, {}));
+$('#batchFail').addEventListener('click', e => runBatch(e.target, { failBatches: [7] }));
+
+$('#aiopsRun').addEventListener('click', async (e) => {
+  busy(e.target, true); $('#aiOpsOut').textContent = 'Đang phân tích log...';
+  const j = await post('/api/ai/analyze-logs');
+  if(j.ok){
+    const r = j.result;
+    $('#aiOpsOut').textContent = `[${r.severity.toUpperCase()}] nguồn: ${r.source}${r.model ? ' (' + r.model + ')' : ''}\nNguyên nhân: ${r.cause}\nKhắc phục: ${r.suggestion}\n` +
+      (r.evidence.length ? 'Bằng chứng:\n  ' + r.evidence.join('\n  ') : '') +
+      (r.aiError ? `\n(AI không dùng được: ${r.aiError}, đây là gợi ý theo luật cố định)` : '');
+  } else { $('#aiOpsOut').textContent = JSON.stringify(j.error, null, 2); }
+  busy(e.target, false);
+});
+
+$('#genTests').addEventListener('click', async (e) => {
+  busy(e.target, true); $('#aiOpsOut').textContent = 'Đang sinh test (có thể mất vài chục giây)...';
+  const j = await post('/api/ai/generate-tests');
+  if(j.ok){
+    const m = j.result.meta;
+    $('#aiOpsOut').textContent = `Nhận ${m.accepted} test case, loại ${m.rejected.length}, ${m.elapsedMs} ms\n` +
+      j.result.collection.item.map(i => '  + ' + i.name).join('\n') +
+      (m.rejected.length ? '\nBị loại:\n' + m.rejected.map(x => `  - ${x.case}: ${x.reason}`).join('\n') : '');
+  } else { $('#aiOpsOut').textContent = JSON.stringify(j.error, null, 2); }
+  busy(e.target, false);
+});
+
+// ---------- Realtime: SSE, tu dong quay ve polling neu mat ket noi ----------
+let pollTimer = null;
+function startPolling(){ if(!pollTimer){ refresh(); pollTimer = setInterval(refresh, 5000); } }
+function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+function startStream(){
+  if(!window.EventSource){ $('#streamState').textContent = '(polling 5 giây)'; startPolling(); return; }
+  const es = new EventSource('/api/stream');
+  es.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    renderSummary(m.summary);
+    renderQueues(m.queues);
+    $('#streamState').textContent = '(realtime SSE)';
+    stopPolling();
+  };
+  es.onerror = () => { $('#streamState').textContent = '(mất kết nối realtime, đang polling 5 giây)'; startPolling(); };
+}
+startStream();
 </script>
 </body>
 </html>

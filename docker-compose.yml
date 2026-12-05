@@ -23,6 +23,7 @@ services:
       - ./kong:/kong:ro
     ports:
       - "8000:8000"   # cong vao duy nhat tu ben ngoai
+      - "8001:8001"   # admin api, de kiem tra route
     healthcheck:
       test: ["CMD", "kong", "health"]
       interval: 10s
@@ -37,8 +38,11 @@ services:
     image: rabbitmq:3.13-management
     container_name: rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-abcretail_mq}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-MqPass#2026!Secret}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # giao dien quan tri, guest/guest
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -53,17 +57,29 @@ services:
     container_name: integration-service
     environment:
       PORT: 4000
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-abcretail_mq}:${RABBITMQ_PASS:-MqPass#2026!Secret}@rabbitmq:5672
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
       WMS_URL: http://mock-wms:3001
       TMS_URL: http://mock-tms:3002
       CRM_URL: http://mock-crm:3003
       PAYMENT_URL: http://mock-payment:3004
       HTTP_TIMEOUT_MS: 3000
+      # --- Bao mat giua cac service (De bai, muc 3.2): khoa gui kem moi cuoc goi sang he thong cu ---
+      LEGACY_API_KEY: ${LEGACY_API_KEY:-legacy-secret-2019}
+      # --- Job chay theo lo: 00:00 gio Viet Nam, lo 100 ban ghi ---
+      BATCH_ENABLED: ${BATCH_ENABLED:-true}
+      BATCH_SIZE: ${BATCH_SIZE:-100}
+      # --- Scenario 5: AI anh xa du lieu. Mac dinh dung Ollama chay tren may that ---
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}          # "ollama" hoac "openai"
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}          # lay tu file .env, KHONG viet thang o day
+    extra_hosts:
+      - "host.docker.internal:host-gateway"        # de container goi duoc Ollama tren Linux; Windows/Mac da co san
     depends_on:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -74,11 +90,12 @@ services:
     container_name: dashboard
     environment:
       PORT: 3000
-      DASHBOARD_SECRET: ${DASHBOARD_SECRET:-dash_secret_9xK4mP2vL8nQ7zR5}
       GATEWAY_URL: http://kong:8000
       RABBITMQ_API: http://rabbitmq:15672/api
-      RABBITMQ_USER: ${RABBITMQ_USER:-abcretail_mq}
-      RABBITMQ_PASS: ${RABBITMQ_PASS:-MqPass#2026!Secret}
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-guest}
+      # Dashboard tu ky JWT de goi qua Kong. Phai TRUNG voi secret trong kong/kong.yml
+      JWT_SECRET: ${JWT_SECRET:-abc-retail-demo-secret-doi-truoc-khi-dung-that}
     ports:
       - "3000:3000"
     depends_on:
@@ -90,19 +107,22 @@ services:
   mock-wms:
     build: ./mocks
     container_name: mock-wms
-    environment: { SERVICE: wms, PORT: 3001 }
+    environment: { SERVICE: wms, PORT: 3001, REQUIRE_API_KEY: "${SECURE_LEGACY:-false}", API_KEY: "${LEGACY_API_KEY:-legacy-secret-2019}" }
+    ports: ["3001:3001"]
     networks: [si-net]
 
   mock-tms:
     build: ./mocks
     container_name: mock-tms
-    environment: { SERVICE: tms, PORT: 3002 }
+    environment: { SERVICE: tms, PORT: 3002, REQUIRE_API_KEY: "${SECURE_LEGACY:-false}", API_KEY: "${LEGACY_API_KEY:-legacy-secret-2019}" }
+    ports: ["3002:3002"]
     networks: [si-net]
 
   mock-crm:
     build: ./mocks
     container_name: mock-crm
-    environment: { SERVICE: crm, PORT: 3003 }
+    environment: { SERVICE: crm, PORT: 3003, REQUIRE_API_KEY: "${SECURE_LEGACY:-false}", API_KEY: "${LEGACY_API_KEY:-legacy-secret-2019}" }
+    ports: ["3003:3003"]
     networks: [si-net]
 
   mock-payment:
@@ -112,6 +132,9 @@ services:
       SERVICE: payment
       PORT: 3004
       PAYMENT_ALWAYS_FAIL: "false"   # doi "true" de kiem thu luong that bai
+      REQUIRE_API_KEY: "${SECURE_LEGACY:-false}"
+      API_KEY: "${LEGACY_API_KEY:-legacy-secret-2019}"
+    ports: ["3004:3004"]
     networks: [si-net]
 
 networks:
